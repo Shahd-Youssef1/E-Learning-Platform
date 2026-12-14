@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
-import '../../../core/app_colors.dart';
-import '../../../data/app_data.dart';
+import '../../../core/app_notifier.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/animated_tap_icon.dart';
 import '../../../models/course_model.dart';
 import '../../courses/screens/courses_screen.dart';
+import '../../courses/services/course_service.dart';
 import '../../courses/widgets/course_card.dart';
 import '../../courses/widgets/search_field.dart';
 import '../widgets/skill_grid.dart';
@@ -16,6 +18,7 @@ class SearchScreen extends StatefulWidget {
 
 class _SearchScreenState extends State<SearchScreen> {
   final TextEditingController _controller = TextEditingController();
+  List<CourseModel> _popularCourses = [];
   final List<String> _recent = [
     'Flutter',
     'Python',
@@ -23,6 +26,20 @@ class _SearchScreenState extends State<SearchScreen> {
     'JavaScript',
     'Marketing',
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPopular();
+  }
+
+  Future<void> _loadPopular() async {
+    final list = await CourseService.fetchCourses();
+    if (!mounted) return;
+    setState(() {
+      _popularCourses = list.take(3).toList();
+    });
+  }
 
   @override
   void dispose() {
@@ -45,105 +62,108 @@ class _SearchScreenState extends State<SearchScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final mostSearched =
-    AppData.courses.map(CourseModel.fromJson).take(3).toList();
-
-    return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            // Back + search
-            Row(
-              children: [
-                IconButton(
-                  onPressed: () => Navigator.of(context).maybePop(),
-                  icon: const Icon(Icons.arrow_back_rounded),
-                  color: AppColors.textPrimary,
-                ),
-                Expanded(
-                  child: AppSearchField(
-                    controller: _controller,
-                    hint: 'Search for a course, skill or topic...',
-                    autofocus: true,
-                    onSubmitted: _search,
+    return Directionality(
+      textDirection: AppNotifier.instance.textDirection,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              // Back + search
+              Row(
+                children: [
+                  AnimatedTapIcon(
+                    icon: Icons.arrow_back_rounded,
+                    size: 22,
+                    onTap: () => Navigator.of(context).maybePop(),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
+                  Expanded(
+                    child: AppSearchField(
+                      controller: _controller,
+                      hint: 'Search for a course, skill or topic...',
+                      autofocus: true,
+                      onSubmitted: _search,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
 
-            // Recent searches
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
+              // Recent searches
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'Recent searches',
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: () => setState(_recent.clear),
+                    child: const Text(
+                      'Clear',
+                      style: TextStyle(color: AppColors.primaryLight, fontSize: 12),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final term in _recent)
+                    InputChip(
+                      label: Text(term),
+                      labelStyle: const TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 13,
+                      ),
+                      backgroundColor: AppColors.surface.withValues(alpha: 0.8),
+                      side: const BorderSide(color: AppColors.border),
+                      deleteIconColor: AppColors.textSecondary,
+                      onPressed: () => _search(term),
+                      onDeleted: () => setState(() => _recent.remove(term)),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 24),
+
+              // Most searched
+              if (_popularCourses.isNotEmpty) ...[
                 const Text(
-                  'Recent searches',
+                  'Most searched',
                   style: TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                GestureDetector(
-                  onTap: () => setState(_recent.clear),
-                  child: const Text(
-                    'Clear',
-                    style: TextStyle(color: AppColors.primary, fontSize: 12),
-                  ),
+                const SizedBox(height: 12),
+                for (final course in _popularCourses) ...[
+                  CourseCard(course: course),
+                  const SizedBox(height: 12),
+                ],
+                const SizedBox(height: 12),
+              ],
+
+              // Browse by skill
+              const Text(
+                'Browse by skill',
+                style: TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
                 ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final term in _recent)
-                  InputChip(
-                    label: Text(term),
-                    labelStyle: const TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 13,
-                    ),
-                    backgroundColor: AppColors.surface,
-                    side: const BorderSide(color: AppColors.border),
-                    deleteIconColor: AppColors.textMuted,
-                    onPressed: () => _search(term),
-                    onDeleted: () => setState(() => _recent.remove(term)),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 24),
-
-            // Most searched
-            const Text(
-              'Most searched',
-              style: TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
               ),
-            ),
-            const SizedBox(height: 12),
-            for (final course in mostSearched) ...[
-              CourseCard(course: course),
               const SizedBox(height: 12),
+              SkillGrid(onSelect: _search),
             ],
-            const SizedBox(height: 12),
-
-            // Browse by skill
-            const Text(
-              'Browse by skill',
-              style: TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: 12),
-            SkillGrid(onSelect: _search),
-          ],
+          ),
         ),
       ),
     );

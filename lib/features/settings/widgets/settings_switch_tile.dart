@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../core/app_colors.dart';
+import '../../../core/theme/app_colors.dart';
 
 class SettingsSwitchTile extends StatelessWidget {
   final IconData icon;
@@ -30,11 +30,10 @@ class SettingsSwitchTile extends StatelessWidget {
           Expanded(
             child: Text(
               title,
-              style: TextStyle(
-                color: isDark ? Colors.white : AppColors.textPrimary,
+              style: const TextStyle(
+                color: AppColors.textPrimary,
                 fontSize: 14.5,
                 fontWeight: FontWeight.w500,
-                fontFamily: 'Cairo',
               ),
             ),
           ),
@@ -45,8 +44,8 @@ class SettingsSwitchTile extends StatelessWidget {
               onChanged: onChanged,
               activeThumbColor: Colors.white,
               activeTrackColor: AppColors.primary,
-              inactiveThumbColor: isDark ? AppColors.border : AppColors.surface,
-              inactiveTrackColor: isDark ? const Color(0xFF2E244E) : AppColors.borderStrong,
+              inactiveThumbColor: AppColors.textSecondary,
+              inactiveTrackColor: Colors.white12,
               trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
             ),
           ),

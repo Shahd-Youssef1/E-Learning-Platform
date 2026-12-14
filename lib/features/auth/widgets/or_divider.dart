@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
-import 'auth_colors.dart';
+import '../../../core/theme/app_colors.dart';
 
 class OrDivider extends StatelessWidget {
   const OrDivider({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: const [
+    return const Row(
+      children: [
         Expanded(
           child: Divider(
-            color: AuthColors.fieldBorder,
+            color: AppColors.border,
             thickness: 1,
           ),
         ),
@@ -19,16 +19,15 @@ class OrDivider extends StatelessWidget {
           child: Text(
             'أو',
             style: TextStyle(
-              color: AuthColors.textDim,
+              color: AppColors.textSecondary,
               fontSize: 13,
               fontWeight: FontWeight.w500,
-              fontFamily: 'Cairo',
             ),
           ),
         ),
         Expanded(
           child: Divider(
-            color: AuthColors.fieldBorder,
+            color: AppColors.border,
             thickness: 1,
           ),
         ),

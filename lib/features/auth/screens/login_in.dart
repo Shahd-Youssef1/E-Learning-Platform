@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
-import '../../../core/app_colors.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/app_notifier.dart';
+import '../../../core/app_routes.dart';
+import '../../../core/app_strings.dart';
 import '../../navigation/screens/main_navigation.dart';
 import '../services/auth_service.dart';
 import '../widgets/auth_widgets.dart';
-import 'register_screen.dart';
 
 class LoginInScreen extends StatefulWidget {
   const LoginInScreen({super.key});
@@ -37,7 +39,6 @@ class _LoginInScreenState extends State<LoginInScreen> {
           style: const TextStyle(
             color: Colors.white,
             fontWeight: FontWeight.w600,
-            fontFamily: 'Cairo',
           ),
         ),
         backgroundColor: isError ? AppColors.danger : AppColors.success,
@@ -91,92 +92,101 @@ class _LoginInScreenState extends State<LoginInScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return AuthScaffold(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          const SizedBox(height: 12),
+    return AnimatedBuilder(
+      animation: AppNotifier.instance,
+      builder: (context, _) {
+        final isArabic = AppNotifier.instance.isArabic;
 
-          // Header (Logo + EduFlow + Subtitle)
-          const AuthHeader(subtitle: 'تعلم اليوم، انطلق لمستقبلك'),
+        return Directionality(
+          textDirection: AppNotifier.instance.textDirection,
+          child: AuthScaffold(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              const SizedBox(height: 12),
 
-          const SizedBox(height: 36),
+              // Header (Logo + EduFlow + Subtitle)
+              AuthHeader(
+                subtitle: isArabic ? 'تعلم اليوم، انطلق لمستقبلك' : 'Learn today, shape your future',
+              ),
 
-          // Email Field
-          AuthTextField(
-            controller: _emailController,
-            hintText: 'البريد الإلكتروني',
-            keyboardType: TextInputType.emailAddress,
+              const SizedBox(height: 36),
+
+              // Email Field
+              AuthTextField(
+                controller: _emailController,
+                hintText: AppStrings.emailLabel,
+                keyboardType: TextInputType.emailAddress,
+              ),
+
+              const SizedBox(height: 16),
+
+              // Password Field
+              AuthTextField(
+                controller: _passwordController,
+                hintText: AppStrings.passwordLabel,
+                isPassword: true,
+                obscureText: _obscurePassword,
+                onToggleVisibility: () {
+                  setState(() => _obscurePassword = !_obscurePassword);
+                },
+              ),
+
+              const SizedBox(height: 14),
+
+              // Options Row: [تذكرني ☑] & [نسيت كلمة المرور؟]
+              AuthOptionsRow(
+                rememberMe: _rememberMe,
+                onRememberMeChanged: (val) => setState(() => _rememberMe = val),
+                onForgotPasswordTap: () {
+                  ForgotPasswordDialog.show(
+                    context,
+                    initialEmail: _emailController.text.trim(),
+                    onNotify: _showSnackBar,
+                  );
+                },
+              ),
+
+              const SizedBox(height: 24),
+
+              // Login Button
+              AuthButton(
+                text: AppStrings.signInBtn,
+                onTap: _handleLogin,
+                isLoading: _isLoading,
+              ),
+
+              const SizedBox(height: 26),
+
+              // "أو" Divider
+              const OrDivider(),
+
+              const SizedBox(height: 24),
+
+              // Social Auth Buttons
+              SocialAuthButtons(
+                onGoogleTap: () => _handleOAuth(AuthService.signInWithGoogle, 'Google'),
+                onAppleTap: () => _handleOAuth(AuthService.signInWithApple, 'Apple'),
+              ),
+
+              const SizedBox(height: 32),
+
+              // Bottom Prompt
+              AuthSwitchPrompt(
+                promptText: AppStrings.noAccountYet,
+                actionText: AppStrings.createAccountBtn,
+                onTap: () {
+                  Navigator.pushNamed(context, AppRoutes.register);
+                },
+              ),
+
+              const SizedBox(height: 16),
+            ],
           ),
-
-          const SizedBox(height: 16),
-
-          // Password Field
-          AuthTextField(
-            controller: _passwordController,
-            hintText: 'كلمة المرور',
-            isPassword: true,
-            obscureText: _obscurePassword,
-            onToggleVisibility: () {
-              setState(() => _obscurePassword = !_obscurePassword);
-            },
-          ),
-
-          const SizedBox(height: 14),
-
-          // Options Row: [تذكرني ☑] & [نسيت كلمة المرور؟]
-          AuthOptionsRow(
-            rememberMe: _rememberMe,
-            onRememberMeChanged: (val) => setState(() => _rememberMe = val),
-            onForgotPasswordTap: () {
-              ForgotPasswordDialog.show(
-                context,
-                initialEmail: _emailController.text.trim(),
-                onNotify: _showSnackBar,
-              );
-            },
-          ),
-
-          const SizedBox(height: 24),
-
-          // Login Button
-          AuthButton(
-            text: 'تسجيل الدخول',
-            onTap: _handleLogin,
-            isLoading: _isLoading,
-          ),
-
-          const SizedBox(height: 26),
-
-          // "أو" Divider
-          const OrDivider(),
-
-          const SizedBox(height: 24),
-
-          // Social Auth Buttons (Google & Apple with real Apple Logo)
-          SocialAuthButtons(
-            onGoogleTap: () => _handleOAuth(AuthService.signInWithGoogle, 'Google'),
-            onAppleTap: () => _handleOAuth(AuthService.signInWithApple, 'Apple'),
-          ),
-
-          const SizedBox(height: 32),
-
-          // Bottom Prompt: "ليس لديك حساب؟ أنشئ حساباً"
-          AuthSwitchPrompt(
-            promptText: 'ليس لديك حساب؟ ',
-            actionText: 'أنشئ حساباً',
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const RegisterScreen()),
-              );
-            },
-          ),
-
-          const SizedBox(height: 16),
-        ],
-      ),
+        ),
+        );
+      },
     );
   }
 }

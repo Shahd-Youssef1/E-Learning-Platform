@@ -1,7 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'auth_colors.dart';
+import '../../../core/app_notifier.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/glass_card.dart';
+import '../../../core/widgets/gradient_button.dart';
 
 class ForgotPasswordDialog extends StatefulWidget {
   final String initialEmail;
@@ -78,92 +81,86 @@ class _ForgotPasswordDialogState extends State<ForgotPasswordDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      backgroundColor: AuthColors.fieldBg,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: const BorderSide(color: AuthColors.fieldBorder),
-      ),
-      title: const Text(
-        'استعادة كلمة المرور',
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          color: Colors.white,
-          fontSize: 18,
-          fontWeight: FontWeight.bold,
-          fontFamily: 'Cairo',
+    return Directionality(
+      textDirection: AppNotifier.instance.textDirection,
+      child: AlertDialog(
+        backgroundColor: AppColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: const BorderSide(color: AppColors.border),
         ),
-      ),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Text(
-            'أدخل بريدك الإلكتروني المسجل وسنرسل لك رابطاً لإعادة تعيين كلمة المرور.',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: AuthColors.textMuted,
-              fontSize: 13,
-              fontFamily: 'Cairo',
-            ),
+        title: const Text(
+          'استعادة كلمة المرور',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: AppColors.textPrimary,
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
           ),
-          const SizedBox(height: 18),
-          Container(
-            decoration: BoxDecoration(
-              color: AuthColors.bgBottom,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AuthColors.fieldBorder),
-            ),
-            child: TextField(
-              controller: _resetEmailController,
-              keyboardType: TextInputType.emailAddress,
-              textAlign: TextAlign.end,
-              style: const TextStyle(color: Colors.white, fontSize: 14),
-              cursorColor: AuthColors.purpleGlow,
-              decoration: const InputDecoration(
-                contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                hintText: 'name@example.com',
-                hintStyle: TextStyle(color: AuthColors.textDim, fontSize: 14),
-                border: InputBorder.none,
-                prefixIcon: Icon(Icons.email_outlined, color: AuthColors.textDim, size: 20),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              'أدخل بريدك الإلكتروني المسجل وسنرسل لك رابطاً لإعادة تعيين كلمة المرور.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 13,
               ),
             ),
+            const SizedBox(height: 18),
+            GlassCard(
+              padding: EdgeInsets.zero,
+              borderRadius: 14,
+              child: TextField(
+                controller: _resetEmailController,
+                keyboardType: TextInputType.emailAddress,
+                textAlign: TextAlign.start,
+                style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
+                cursorColor: AppColors.primaryLight,
+                decoration: const InputDecoration(
+                  contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  hintText: 'name@example.com',
+                  hintStyle: TextStyle(color: AppColors.textSecondary, fontSize: 14),
+                  border: InputBorder.none,
+                  prefixIcon: Icon(Icons.email_outlined, color: AppColors.textSecondary, size: 20),
+                ),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text(
+              'إلغاء',
+              style: TextStyle(color: AppColors.textSecondary),
+            ),
+          ),
+          GradientButton(
+            borderRadius: 12,
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+            onPressed: _isResetting ? null : _handleSendResetLink,
+            child: _isResetting
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      color: Colors.white,
+                      strokeWidth: 2,
+                    ),
+                  )
+                : const Text(
+                    'إرسال الرابط',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
           ),
         ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text(
-            'إلغاء',
-            style: TextStyle(color: AuthColors.textMuted, fontFamily: 'Cairo'),
-          ),
-        ),
-        ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AuthColors.purpleGlow,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-          ),
-          onPressed: _isResetting ? null : _handleSendResetLink,
-          child: _isResetting
-              ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(
-                    color: Colors.white,
-                    strokeWidth: 2,
-                  ),
-                )
-              : const Text(
-                  'إرسال الرابط',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontFamily: 'Cairo',
-                  ),
-                ),
-        ),
-      ],
     );
   }
 }

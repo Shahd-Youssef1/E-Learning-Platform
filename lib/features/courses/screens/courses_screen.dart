@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
-import '../../../core/app_colors.dart';
-import '../../../data/app_data.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/app_notifier.dart';
+import '../../../core/app_strings.dart';
+import '../../../core/widgets/animated_tap_icon.dart';
+import '../../../core/widgets/staggered_entrance.dart';
 import '../../../models/course_model.dart';
+import '../../navigation/widgets/bottom_nav_bar.dart';
+import '../services/course_service.dart';
 import '../widgets/course_card.dart';
 import '../widgets/filter_chips.dart';
 import '../widgets/search_field.dart';
@@ -23,8 +28,9 @@ class CoursesScreen extends StatefulWidget {
 class _CoursesScreenState extends State<CoursesScreen> {
   static const _filters = ['All', 'Programming', 'Design', 'Marketing', 'Data'];
 
-  final List<CourseModel> _all =
-  AppData.courses.map(CourseModel.fromJson).toList();
+  List<CourseModel> _all = [];
+  bool _isLoading = true;
+  int _lastTick = -1;
 
   late final TextEditingController _controller;
   late String _category;
@@ -36,6 +42,16 @@ class _CoursesScreenState extends State<CoursesScreen> {
     _category = widget.initialCategory;
     _query = widget.initialQuery;
     _controller = TextEditingController(text: widget.initialQuery);
+    _loadCourses();
+  }
+
+  Future<void> _loadCourses() async {
+    final courses = await CourseService.fetchCourses();
+    if (!mounted) return;
+    setState(() {
+      _all = courses;
+      _isLoading = false;
+    });
   }
 
   @override
@@ -47,89 +63,149 @@ class _CoursesScreenState extends State<CoursesScreen> {
   List<CourseModel> get _filtered {
     final q = _query.trim().toLowerCase();
     return _all.where((c) {
-      final matchCategory = _category == 'All' || c.category == _category;
+      final matchCategory =
+          _category == 'All' ||
+          c.category.toLowerCase() == _category.toLowerCase();
       final matchQuery = c.title.toLowerCase().contains(q);
       return matchCategory && matchQuery;
     }).toList();
   }
 
+  String _filterLabel(String filter, bool isArabic) {
+    if (!isArabic) return filter;
+    switch (filter) {
+      case 'All':
+        return 'الكل';
+      case 'Programming':
+        return 'برمجة';
+      case 'Design':
+        return 'تصميم';
+      case 'Marketing':
+        return 'تسويق';
+      case 'Data':
+        return 'بيانات';
+      default:
+        return filter;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final courses = _filtered;
+    return AnimatedBuilder(
+      animation: AppNotifier.instance,
+      builder: (context, _) {
+        if (_lastTick != AppNotifier.instance.progressUpdateTick) {
+          _lastTick = AppNotifier.instance.progressUpdateTick;
+          _loadCourses();
+        }
+        final isArabic = AppNotifier.instance.isArabic;
+        final courses = _filtered;
 
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-              child: Row(
+        return Directionality(
+          textDirection: AppNotifier.instance.textDirection,
+          child: Scaffold(
+            backgroundColor: Colors.transparent,
+            body: SafeArea(
+              bottom: false,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (Navigator.of(context).canPop())
-                    IconButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(Icons.arrow_back_rounded),
-                      color: AppColors.textPrimary,
-                    ),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                  Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 12),
+                    child: Row(
                       children: [
-                        const Text(
-                          'Courses',
-                          style: TextStyle(
+                        if (Navigator.of(context).canPop()) ...[
+                          AnimatedTapIcon(
+                            icon: Icons.arrow_back_rounded,
+                            size: 22,
+                            tooltip: isArabic ? 'رجوع' : 'Back',
+                            onTap: () => Navigator.of(context).pop(),
+                          ),
+                          const SizedBox(width: 4),
+                        ],
+                        Text(
+                          AppStrings.allCourses,
+                          style: const TextStyle(
                             color: AppColors.textPrimary,
                             fontSize: 24,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
-                        Text(
-                          '${courses.length} courses available',
-                          style: const TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: 12,
-                          ),
-                        ),
                       ],
                     ),
+                  ),
+
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: AppSearchField(
+                      hint: AppStrings.searchCoursesHint,
+                      controller: _controller,
+                      onChanged: (val) {
+                        setState(() {
+                          _query = val;
+                        });
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+
+                  FilterChips(
+                    filters: _filters
+                        .map((f) => _filterLabel(f, isArabic))
+                        .toList(),
+                    selected: _filterLabel(_category, isArabic),
+                    onSelected: (label) {
+                      final originalIndex = _filters
+                          .map((f) => _filterLabel(f, isArabic))
+                          .toList()
+                          .indexOf(label);
+                      setState(() {
+                        _category = originalIndex >= 0
+                            ? _filters[originalIndex]
+                            : label;
+                      });
+                    },
+                  ),
+                  const SizedBox(height: 12),
+
+                  Expanded(
+                    child: _isLoading
+                        ? const Center(
+                            child: CircularProgressIndicator(
+                              color: AppColors.primaryMedium,
+                            ),
+                          )
+                        : courses.isEmpty
+                            ? Center(
+                                child: Text(
+                                  AppStrings.noCoursesAvailable,
+                                  style: const TextStyle(
+                                    color: AppColors.textSecondary,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              )
+                            : ListView.separated(
+                                padding: EdgeInsetsDirectional.fromSTEB(
+                                  16,
+                                  8,
+                                  16,
+                                  BottomNavBar.scrollBottomPadding(context),
+                                ),
+                                itemCount: courses.length,
+                                separatorBuilder: (_, __) => const SizedBox(height: 10),
+                                itemBuilder: (context, i) => StaggeredEntrance(
+                                  index: i,
+                                  child: CourseCard(course: courses[i]),
+                                ),
+                              ),
                   ),
                 ],
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: AppSearchField(
-                controller: _controller,
-                hint: 'Search courses...',
-                onChanged: (v) => setState(() => _query = v),
-              ),
-            ),
-            const SizedBox(height: 12),
-            FilterChips(
-              filters: _filters,
-              selected: _category,
-              onSelected: (f) => setState(() => _category = f),
-            ),
-            const SizedBox(height: 12),
-            Expanded(
-              child: courses.isEmpty
-                  ? const Center(
-                child: Text(
-                  'No courses found',
-                  style: TextStyle(color: AppColors.textMuted),
-                ),
-              )
-                  : ListView.separated(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                itemCount: courses.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 12),
-                itemBuilder: (_, i) => CourseCard(course: courses[i]),
-              ),
-            ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }

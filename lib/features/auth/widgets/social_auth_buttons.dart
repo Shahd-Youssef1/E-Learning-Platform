@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'auth_colors.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/glass_card.dart';
 
 class SocialAuthButtons extends StatelessWidget {
   final VoidCallback onGoogleTap;
@@ -27,7 +28,7 @@ class SocialAuthButtons extends StatelessWidget {
                 const Text(
                   'Google',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                   ),
@@ -43,20 +44,19 @@ class SocialAuthButtons extends StatelessWidget {
         Expanded(
           child: _buildSocialCard(
             onTap: onAppleTap,
-            child: Row(
+            child: const Row(
               mainAxisAlignment: MainAxisAlignment.center,
-              children: const [
+              children: [
                 Text(
                   'Apple',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 SizedBox(width: 8),
-                // Real Apple Logo
-                Icon(Icons.apple, color: Colors.white, size: 24),
+                Icon(Icons.apple, color: AppColors.textPrimary, size: 24),
               ],
             ),
           ),
@@ -69,23 +69,13 @@ class SocialAuthButtons extends StatelessWidget {
     required VoidCallback onTap,
     required Widget child,
   }) {
-    return Container(
-      height: 52,
-      decoration: BoxDecoration(
-        color: AuthColors.fieldBg,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AuthColors.fieldBorder,
-          width: 1.2,
-        ),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: onTap,
-          child: Center(child: child),
-        ),
+    return GlassCard(
+      padding: EdgeInsets.zero,
+      borderRadius: 16,
+      onTap: onTap,
+      child: SizedBox(
+        height: 52,
+        child: Center(child: child),
       ),
     );
   }
@@ -94,7 +84,7 @@ class SocialAuthButtons extends StatelessWidget {
     return const Text(
       'G',
       style: TextStyle(
-        color: Colors.white,
+        color: AppColors.textPrimary,
         fontSize: 17,
         fontWeight: FontWeight.w800,
         fontFamily: 'Roboto',

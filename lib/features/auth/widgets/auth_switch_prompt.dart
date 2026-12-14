@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'auth_colors.dart';
+import '../../../core/theme/app_colors.dart';
 
 class AuthSwitchPrompt extends StatelessWidget {
   final String promptText;
@@ -21,21 +21,20 @@ class AuthSwitchPrompt extends StatelessWidget {
         Text(
           promptText,
           style: const TextStyle(
-            color: AuthColors.textMuted,
+            color: AppColors.textSecondary,
             fontSize: 13,
             fontWeight: FontWeight.w500,
-            fontFamily: 'Cairo',
           ),
         ),
+        const SizedBox(width: 4),
         GestureDetector(
           onTap: onTap,
           child: Text(
             actionText,
             style: const TextStyle(
-              color: AuthColors.purpleGlow,
+              color: AppColors.primaryLight,
               fontSize: 13,
               fontWeight: FontWeight.w700,
-              fontFamily: 'Cairo',
             ),
           ),
         ),

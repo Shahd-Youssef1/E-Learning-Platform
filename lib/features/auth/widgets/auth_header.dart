@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../../core/app_colors.dart';
+import '../../../core/theme/app_colors.dart';
 import 'auth_colors.dart';
 
 class AuthHeader extends StatelessWidget {
@@ -57,24 +57,10 @@ class AuthHeader extends StatelessWidget {
               ),
             ),
             child: Center(
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  Transform.rotate(
-                    angle: -0.05,
-                    child: Icon(
-                      Icons.school_rounded,
-                      size: logoSize * 0.52,
-                      color: const Color(0xFF38354A),
-                    ),
-                  ),
-                  Text(
-                    '🎓',
-                    style: TextStyle(
-                      fontSize: logoSize * 0.46,
-                    ),
-                  ),
-                ],
+              child: Icon(
+                Icons.school_rounded,
+                size: logoSize * 0.48,
+                color: Colors.white,
               ),
             ),
           ),
@@ -83,13 +69,14 @@ class AuthHeader extends StatelessWidget {
         const SizedBox(height: 20),
 
         // Brand Name (EduFlow)
-        Row(
+        const Row(
+          textDirection: TextDirection.ltr,
           mainAxisAlignment: MainAxisAlignment.center,
-          children: const [
+          children: [
             Text(
               'Edu',
               style: TextStyle(
-                color: Colors.white,
+                color: AppColors.textPrimary,
                 fontSize: 30,
                 fontWeight: FontWeight.w800,
                 letterSpacing: 0.5,
@@ -98,7 +85,7 @@ class AuthHeader extends StatelessWidget {
             Text(
               'Flow',
               style: TextStyle(
-                color: Color(0xFFD8B4FE),
+                color: AppColors.primaryLight,
                 fontSize: 30,
                 fontWeight: FontWeight.w800,
                 letterSpacing: 0.5,
@@ -113,11 +100,10 @@ class AuthHeader extends StatelessWidget {
         Text(
           subtitle,
           style: subtitleStyle ??
-              GoogleFonts.amiri(
-                fontSize: 17,
-                fontWeight: FontWeight.bold,
-                color: const Color(0xFFD4C8FA),
-                letterSpacing: 0.3,
+              GoogleFonts.cairo(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textSecondary,
                 height: 1.4,
               ),
           textAlign: TextAlign.center,

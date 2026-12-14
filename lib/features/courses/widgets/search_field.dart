@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '../../../core/app_colors.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/glass_card.dart';
 
-/// خانة بحث مشتركة بين الرئيسية والبحث والكورسات
 class AppSearchField extends StatelessWidget {
   final TextEditingController? controller;
   final String hint;
@@ -14,7 +14,7 @@ class AppSearchField extends StatelessWidget {
   const AppSearchField({
     super.key,
     this.controller,
-    this.hint = 'Search',
+    this.hint = 'ابحث عن كورس، مهارة أو موضوع...',
     this.onChanged,
     this.onSubmitted,
     this.onTap,
@@ -22,32 +22,41 @@ class AppSearchField extends StatelessWidget {
     this.autofocus = false,
   });
 
-  OutlineInputBorder _border(Color color) => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(16),
-    borderSide: BorderSide(color: color),
-  );
-
   @override
   Widget build(BuildContext context) {
-    return TextField(
-      controller: controller,
-      readOnly: readOnly,
-      autofocus: autofocus,
-      onTap: onTap,
-      onChanged: onChanged,
-      onSubmitted: onSubmitted,
-      textInputAction: TextInputAction.search,
-      style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
-      decoration: InputDecoration(
-        hintText: hint,
-        hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 14),
-        prefixIcon: const Icon(Icons.search_rounded, color: AppColors.textMuted),
-        filled: true,
-        fillColor: AppColors.surface,
-        contentPadding: const EdgeInsets.symmetric(vertical: 14),
-        border: _border(AppColors.border),
-        enabledBorder: _border(AppColors.border),
-        focusedBorder: _border(AppColors.primary),
+    return GlassCard(
+      padding: EdgeInsets.zero,
+      borderRadius: 16,
+      child: TextField(
+        controller: controller,
+        readOnly: readOnly,
+        autofocus: autofocus,
+        onTap: onTap,
+        onChanged: onChanged,
+        onSubmitted: onSubmitted,
+        textAlign: TextAlign.start,
+        textInputAction: TextInputAction.search,
+        style: const TextStyle(
+          color: AppColors.textPrimary,
+          fontSize: 14,
+        ),
+        decoration: InputDecoration(
+          filled: false,
+          hintText: hint,
+          hintStyle: const TextStyle(
+            color: AppColors.textSecondary,
+            fontSize: 13,
+          ),
+          prefixIcon: const Icon(
+            Icons.search_rounded,
+            color: AppColors.info,
+            size: 22,
+          ),
+          border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        ),
       ),
     );
   }

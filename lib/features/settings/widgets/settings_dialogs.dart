@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
-import '../../../core/app_colors.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/app_routes.dart';
+import '../../../core/widgets/animated_tap_icon.dart';
+import '../../../core/widgets/glass_card.dart';
+import '../../../core/widgets/gradient_button.dart';
+import '../../auth/services/auth_service.dart';
 import 'settings_strings.dart';
 
 class SettingsDialogs {
-  /// Base bottom sheet style supporting dark and light themes and RTL/LTR
+  /// Base bottom sheet style supporting dark-purple glass theme and RTL/LTR
   static Future<T?> _showSheet<T>({
     required BuildContext context,
     required Widget child,
@@ -17,19 +22,16 @@ class SettingsDialogs {
       builder: (ctx) => Directionality(
         textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
         child: Container(
-          decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF140F28) : AppColors.surface,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          decoration: const BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
             border: Border(
-              top: BorderSide(
-                color: isDark ? const Color(0xFF251C42) : AppColors.border,
-                width: 1.5,
-              ),
+              top: BorderSide(color: AppColors.border, width: 1.5),
             ),
           ),
-          padding: EdgeInsets.only(
-            left: 20,
-            right: 20,
+          padding: EdgeInsetsDirectional.only(
+            start: 20,
+            end: 20,
             top: 12,
             bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
           ),
@@ -41,7 +43,7 @@ class SettingsDialogs {
                 height: 4,
                 margin: const EdgeInsets.only(bottom: 18),
                 decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF20173A) : AppColors.border,
+                  color: AppColors.border,
                   borderRadius: BorderRadius.circular(4),
                 ),
               ),
@@ -77,44 +79,45 @@ class SettingsDialogs {
           const SizedBox(height: 16),
           ...languages.map((lang) {
             final isSelected = lang.$1 == currentLanguage;
-            return Container(
-              margin: const EdgeInsets.only(bottom: 8),
-              decoration: BoxDecoration(
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: GlassCard(
+                padding: EdgeInsets.zero,
+                borderRadius: 14,
                 color: isSelected
-                    ? AppColors.primary.withValues(alpha: 0.15)
-                    : (isDark ? const Color(0xFF151028) : AppColors.background),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: isSelected ? AppColors.primary : (isDark ? const Color(0xFF251C42) : AppColors.border),
-                ),
-              ),
-              child: Material(
-                color: Colors.transparent,
+                    ? AppColors.primary.withValues(alpha: 0.16)
+                    : null,
+                borderColor: isSelected ? AppColors.primary : null,
+                onTap: () => Navigator.pop(context, lang.$1),
                 child: ListTile(
                   title: Text(
                     lang.$1,
                     style: TextStyle(
-                      color: isSelected ? AppColors.primary : (isDark ? Colors.white : AppColors.textPrimary),
+                      color: isSelected
+                          ? AppColors.primaryLight
+                          : AppColors.textPrimary,
                       fontWeight: FontWeight.bold,
-                      fontFamily: 'Cairo',
                     ),
                   ),
                   subtitle: Text(
                     lang.$2,
                     style: const TextStyle(
-                      color: AppColors.textMuted,
+                      color: AppColors.textSecondary,
                       fontSize: 12,
-                      fontFamily: 'Cairo',
                     ),
                   ),
                   leading: Icon(
                     Icons.language_rounded,
-                    color: isSelected ? AppColors.primary : AppColors.textMuted,
+                    color: isSelected
+                        ? AppColors.primaryLight
+                        : AppColors.textSecondary,
                   ),
                   trailing: isSelected
-                      ? const Icon(Icons.check_circle_rounded, color: AppColors.primary)
+                      ? const Icon(
+                          Icons.check_circle_rounded,
+                          color: AppColors.primaryLight,
+                        )
                       : null,
-                  onTap: () => Navigator.pop(context, lang.$1),
                 ),
               ),
             );
@@ -124,60 +127,32 @@ class SettingsDialogs {
     );
   }
 
-  /// 2. Edit Profile Sheet
+  /// 2. Edit Profile Sheet (Connected to Supabase)
   static Future<void> showEditProfileSheet(
     BuildContext context, {
     bool isDark = true,
     bool isArabic = true,
   }) {
-    final s = SettingsStrings(isArabic: isArabic);
-    final nameCtrl = TextEditingController();
-    final emailCtrl = TextEditingController();
-
     return _showSheet(
       context: context,
       isDark: isDark,
       isArabic: isArabic,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _sheetTitle(s.editProfile, isDark),
-          const SizedBox(height: 20),
-          _textField(
-            label: s.fullName,
-            hint: isArabic ? 'أدخل اسمك الكامل' : 'Enter your full name',
-            controller: nameCtrl,
-            icon: Icons.person_outline_rounded,
-            isDark: isDark,
-          ),
-          const SizedBox(height: 14),
-          _textField(
-            label: s.emailAddress,
-            hint: isArabic ? 'أدخل بريدك الإلكتروني' : 'Enter your email',
-            controller: emailCtrl,
-            icon: Icons.email_outlined,
-            isDark: isDark,
-          ),
-          const SizedBox(height: 24),
-          _primaryButton(
-            text: s.saveChanges,
-            onPressed: () {
-              Navigator.pop(context);
-              _showToast(context, s.changesSaved, isDark: isDark, color: AppColors.success);
-            },
-          ),
-        ],
+      child: _EditProfileSheetContent(
+        parentContext: context,
+        isDark: isDark,
+        isArabic: isArabic,
       ),
     );
   }
 
-  /// 3. Privacy & Security Sheet
+  /// 3. Privacy & Security Sheet (Connected to Supabase)
   static Future<void> showPrivacySheet(
     BuildContext context, {
     bool isDark = true,
     bool isArabic = true,
   }) {
     final s = SettingsStrings(isArabic: isArabic);
+    final userEmail = AuthService.currentUser?.email;
 
     return _showSheet(
       context: context,
@@ -187,6 +162,17 @@ class SettingsDialogs {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _sheetTitle(s.privacySecurity, isDark),
+          if (userEmail != null && userEmail.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              userEmail,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 12.5,
+              ),
+            ),
+          ],
           const SizedBox(height: 18),
           _cardTile(
             icon: Icons.key_rounded,
@@ -197,7 +183,11 @@ class SettingsDialogs {
             isArabic: isArabic,
             onTap: () {
               Navigator.pop(context);
-              _showToast(context, s.passwordResetSent, isDark: isDark);
+              _showChangePasswordSheet(
+                context,
+                isDark: isDark,
+                isArabic: isArabic,
+              );
             },
           ),
           const SizedBox(height: 12),
@@ -206,7 +196,9 @@ class SettingsDialogs {
             iconColor: AppColors.danger,
             textColor: AppColors.danger,
             title: s.deleteAccount,
-            subtitle: isArabic ? 'حذف كافة بيانات الحساب نهائياً' : 'Permanently remove all your account data',
+            subtitle: isArabic
+                ? 'حذف كافة بيانات الحساب من Supabase نهائياً'
+                : 'Permanently remove all your account data from Supabase',
             isDark: isDark,
             isArabic: isArabic,
             onTap: () {
@@ -219,77 +211,24 @@ class SettingsDialogs {
     );
   }
 
-  /// 4. Subscription & Payment Sheet
-  static Future<void> showSubscriptionSheet(
+  static Future<void> _showChangePasswordSheet(
     BuildContext context, {
-    bool isDark = true,
-    bool isArabic = true,
+    required bool isDark,
+    required bool isArabic,
   }) {
-    final s = SettingsStrings(isArabic: isArabic);
-
     return _showSheet(
       context: context,
       isDark: isDark,
       isArabic: isArabic,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _sheetTitle(s.subscriptionPayment, isDark),
-          const SizedBox(height: 24),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-            decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF151028) : AppColors.background,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: isDark ? const Color(0xFF251C42) : AppColors.border),
-            ),
-            child: Column(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.12),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(Icons.credit_card_outlined, size: 36, color: AppColors.primary),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  isArabic ? 'لا توجد اشتراكات نشطة حالياً' : 'No Active Subscriptions',
-                  style: TextStyle(
-                    color: isDark ? Colors.white : AppColors.textPrimary,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    fontFamily: 'Cairo',
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  isArabic
-                      ? 'ستتم إضافة وتفعيل خطط الاشتراك وطرق الدفع تلقائياً فور إتاحتها.'
-                      : 'Subscription plans and payment methods will be automatically added here once available.',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: AppColors.textMuted,
-                    fontSize: 13,
-                    height: 1.5,
-                    fontFamily: 'Cairo',
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 20),
-          _primaryButton(
-            text: isArabic ? 'حسناً' : 'Close',
-            onPressed: () => Navigator.pop(context),
-          ),
-        ],
+      child: _ChangePasswordSheetContent(
+        parentContext: context,
+        isDark: isDark,
+        isArabic: isArabic,
       ),
     );
   }
 
-  /// 5. Help Center Sheet
+  /// 4. Help Center Sheet
   static Future<void> showHelpCenterSheet(
     BuildContext context, {
     bool isDark = true,
@@ -306,22 +245,18 @@ class SettingsDialogs {
         children: [
           _sheetTitle(s.helpCenterTitle, isDark),
           const SizedBox(height: 14),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF151028) : AppColors.background,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: isDark ? const Color(0xFF251C42) : AppColors.border),
-            ),
+          GlassCard(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+            borderRadius: 12,
             child: TextField(
-              style: TextStyle(
-                color: isDark ? Colors.white : AppColors.textPrimary,
-                fontFamily: 'Cairo',
-              ),
+              style: const TextStyle(color: AppColors.textPrimary),
               decoration: InputDecoration(
                 hintText: s.searchFaq,
-                hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 13),
-                icon: const Icon(Icons.search, color: AppColors.textMuted),
+                hintStyle: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 13,
+                ),
+                icon: const Icon(Icons.search, color: AppColors.textSecondary),
                 border: InputBorder.none,
               ),
             ),
@@ -355,7 +290,10 @@ class SettingsDialogs {
           Text(
             s.contactUsSubtitle,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 13, fontFamily: 'Cairo'),
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 13,
+            ),
           ),
           const SizedBox(height: 18),
           _cardTile(
@@ -412,29 +350,33 @@ class SettingsDialogs {
       context: context,
       builder: (dialogCtx) => StatefulBuilder(
         builder: (ctx, setDialogState) {
-          final textCol = isDark ? Colors.white : AppColors.textPrimary;
-          final borderCol = isDark ? const Color(0xFF251C42) : AppColors.border;
-
           return Directionality(
             textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
             child: AlertDialog(
-              backgroundColor: isDark ? const Color(0xFF16112C) : AppColors.surface,
+              backgroundColor: AppColors.surface,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(22),
-                side: BorderSide(color: borderCol),
+                side: const BorderSide(color: AppColors.border),
               ),
               title: Column(
                 children: [
                   Text(
                     s.rateAppTitle,
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: textCol, fontSize: 19, fontWeight: FontWeight.bold, fontFamily: 'Cairo'),
+                    style: const TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 19,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     s.rateAppSubtitle,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5, fontFamily: 'Cairo'),
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 12.5,
+                    ),
                   ),
                 ],
               ),
@@ -445,60 +387,86 @@ class SettingsDialogs {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: List.generate(5, (i) {
                       final star = i + 1;
-                      return IconButton(
-                        iconSize: 34,
-                        padding: const EdgeInsets.symmetric(horizontal: 2),
-                        onPressed: () => setDialogState(() => rating = star),
-                        icon: Icon(
-                          star <= rating ? Icons.star_rounded : Icons.star_outline_rounded,
-                          color: star <= rating ? const Color(0xFFFBBF24) : AppColors.textMuted,
-                        ),
+                      return AnimatedTapIcon(
+                        icon: star <= rating
+                            ? Icons.star_rounded
+                            : Icons.star_outline_rounded,
+                        size: 32,
+                        color: star <= rating
+                            ? const Color(0xFFFBBF24)
+                            : Colors.white70,
+                        onTap: () => setDialogState(() => rating = star),
                       );
                     }),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     s.sentimentText(rating),
-                    style: const TextStyle(color: AppColors.primary, fontSize: 13, fontWeight: FontWeight.w600, fontFamily: 'Cairo'),
+                    style: const TextStyle(
+                      color: AppColors.primaryLight,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   const SizedBox(height: 14),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF151028) : AppColors.background,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: borderCol),
+                  GlassCard(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 2,
                     ),
+                    borderRadius: 12,
                     child: TextField(
                       controller: feedbackCtrl,
                       maxLines: 3,
-                      style: TextStyle(color: textCol, fontSize: 13, fontFamily: 'Cairo'),
+                      style: const TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 13,
+                      ),
                       decoration: InputDecoration(
                         hintText: s.feedbackHint,
-                        hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+                        hintStyle: const TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 12,
+                        ),
                         border: InputBorder.none,
                       ),
                     ),
                   ),
                 ],
               ),
-              actionsPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              actionsPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 14,
+              ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(dialogCtx),
-                  child: Text(s.later, style: const TextStyle(color: AppColors.textMuted, fontFamily: 'Cairo')),
+                  child: Text(
+                    s.later,
+                    style: const TextStyle(color: AppColors.textSecondary),
+                  ),
                 ),
-                ElevatedButton(
+                GradientButton(
+                  borderRadius: 12,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 10,
+                  ),
                   onPressed: () {
                     Navigator.pop(dialogCtx);
-                    _showToast(context, s.ratingSubmitted(rating), isDark: isDark);
+                    _showToast(
+                      context,
+                      s.ratingSubmitted(rating),
+                      isDark: isDark,
+                    );
                   },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  child: Text(
+                    s.submitRating,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                  child: Text(s.submitRating, style: const TextStyle(fontWeight: FontWeight.bold, fontFamily: 'Cairo')),
                 ),
               ],
             ),
@@ -513,24 +481,40 @@ class SettingsDialogs {
   static Widget _sheetTitle(String text, bool isDark) => Text(
     text,
     textAlign: TextAlign.center,
-    style: TextStyle(
-      color: isDark ? Colors.white : AppColors.textPrimary,
+    style: const TextStyle(
+      color: AppColors.textPrimary,
       fontSize: 18,
       fontWeight: FontWeight.bold,
-      fontFamily: 'Cairo',
     ),
   );
 
-  static Widget _primaryButton({required String text, required VoidCallback onPressed}) => ElevatedButton(
-    onPressed: onPressed,
-    style: ElevatedButton.styleFrom(
-      backgroundColor: AppColors.primary,
-      foregroundColor: Colors.white,
-      padding: const EdgeInsets.symmetric(vertical: 14),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      elevation: 4,
+  static Widget _primaryButton({
+    required String text,
+    required VoidCallback? onPressed,
+    bool isLoading = false,
+  }) => GradientButton(
+    onPressed: isLoading ? null : onPressed,
+    height: 50,
+    borderRadius: 14,
+    child: Center(
+      child: isLoading
+          ? const SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(
+                color: Colors.white,
+                strokeWidth: 2.2,
+              ),
+            )
+          : Text(
+              text,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
     ),
-    child: Text(text, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, fontFamily: 'Cairo')),
   );
 
   static Widget _textField({
@@ -539,23 +523,56 @@ class SettingsDialogs {
     required TextEditingController controller,
     required IconData icon,
     required bool isDark,
-  }) => Container(
+    bool obscureText = false,
+    TextInputType? keyboardType,
+    Widget? suffixIcon,
+    bool enabled = true,
+  }) => GlassCard(
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-    decoration: BoxDecoration(
-      color: isDark ? const Color(0xFF151028) : AppColors.background,
-      borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: isDark ? const Color(0xFF251C42) : AppColors.border),
-    ),
+    borderRadius: 14,
     child: TextField(
       controller: controller,
-      style: TextStyle(color: isDark ? Colors.white : AppColors.textPrimary, fontFamily: 'Cairo'),
+      obscureText: obscureText,
+      keyboardType: keyboardType,
+      enabled: enabled,
+      style: const TextStyle(color: AppColors.textPrimary),
       decoration: InputDecoration(
+        filled: false,
         labelText: label,
         hintText: hint,
-        hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 12),
-        labelStyle: const TextStyle(color: AppColors.textMuted, fontSize: 13),
-        icon: Icon(icon, color: AppColors.textMuted, size: 20),
+        hintStyle: const TextStyle(
+          color: AppColors.textSecondary,
+          fontSize: 12,
+        ),
+        labelStyle: const TextStyle(
+          color: AppColors.textSecondary,
+          fontSize: 13,
+        ),
+        icon: Icon(icon, color: AppColors.textSecondary, size: 20),
+        suffixIconConstraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+        suffixIcon: suffixIcon,
         border: InputBorder.none,
+        enabledBorder: InputBorder.none,
+        focusedBorder: InputBorder.none,
+      ),
+    ),
+  );
+
+  static Widget _errorBanner(String message) => Container(
+    margin: const EdgeInsets.only(bottom: 14),
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+    decoration: BoxDecoration(
+      color: AppColors.danger.withValues(alpha: 0.14),
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: AppColors.danger.withValues(alpha: 0.5)),
+    ),
+    child: Text(
+      message,
+      textAlign: TextAlign.center,
+      style: const TextStyle(
+        color: AppColors.danger,
+        fontSize: 12.5,
+        fontWeight: FontWeight.w600,
       ),
     ),
   );
@@ -569,117 +586,574 @@ class SettingsDialogs {
     required bool isDark,
     required bool isArabic,
     required VoidCallback onTap,
-  }) => Container(
-    decoration: BoxDecoration(
-      color: isDark ? const Color(0xFF151028) : AppColors.background,
-      borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: isDark ? const Color(0xFF251C42) : AppColors.border),
-    ),
-    child: Material(
-      color: Colors.transparent,
-      child: ListTile(
-        leading: Icon(icon, color: iconColor, size: 22),
-        title: Text(
-          title,
-          style: TextStyle(
-            color: textColor ?? (isDark ? Colors.white : AppColors.textPrimary),
-            fontWeight: FontWeight.w600,
-            fontSize: 14,
-            fontFamily: 'Cairo',
-          ),
-        ),
-        subtitle: subtitle != null
-            ? Text(subtitle, style: const TextStyle(color: AppColors.textMuted, fontSize: 12, fontFamily: 'Cairo'))
-            : null,
-        trailing: Icon(
-          isArabic ? Icons.arrow_left_rounded : Icons.arrow_right_rounded,
-          color: AppColors.textMuted,
-          size: 22,
-        ),
-        onTap: onTap,
-      ),
-    ),
-  );
-
-  static Widget _faqTile(String question, String answer, bool isDark) => Container(
-    margin: const EdgeInsets.only(bottom: 8),
-    decoration: BoxDecoration(
-      color: isDark ? const Color(0xFF151028) : AppColors.background,
-      borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: isDark ? const Color(0xFF251C42) : AppColors.border),
-    ),
-    child: ExpansionTile(
+  }) => GlassCard(
+    padding: EdgeInsets.zero,
+    borderRadius: 14,
+    onTap: onTap,
+    child: ListTile(
+      leading: Icon(icon, color: iconColor, size: 22),
       title: Text(
-        question,
+        title,
         style: TextStyle(
-          color: isDark ? Colors.white : AppColors.textPrimary,
+          color: textColor ?? AppColors.textPrimary,
           fontWeight: FontWeight.w600,
-          fontSize: 13.5,
-          fontFamily: 'Cairo',
+          fontSize: 14,
         ),
       ),
-      iconColor: AppColors.primary,
-      collapsedIconColor: AppColors.textMuted,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(left: 16, right: 16, bottom: 12),
-          child: Text(
-            answer,
-            style: TextStyle(
-              color: isDark ? AppColors.textMuted : AppColors.textSecondary,
-              fontSize: 12.5,
-              height: 1.5,
-              fontFamily: 'Cairo',
-            ),
-          ),
-        ),
-      ],
+      subtitle: subtitle != null
+          ? Text(
+              subtitle,
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 12,
+              ),
+            )
+          : null,
+      trailing: const Icon(
+        Icons.arrow_forward_ios_rounded,
+        color: AppColors.textSecondary,
+        size: 15,
+      ),
     ),
   );
 
-  static void _confirmDelete(BuildContext context, {required bool isDark, required bool isArabic}) {
-    final s = SettingsStrings(isArabic: isArabic);
+  static Widget _faqTile(String question, String answer, bool isDark) =>
+      Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: GlassCard(
+          padding: EdgeInsets.zero,
+          borderRadius: 14,
+          child: ExpansionTile(
+            title: Text(
+              question,
+              style: const TextStyle(
+                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w600,
+                fontSize: 13.5,
+              ),
+            ),
+            iconColor: AppColors.primaryLight,
+            collapsedIconColor: AppColors.textSecondary,
+            children: [
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 12),
+                child: Text(
+                  answer,
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 12.5,
+                    height: 1.5,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+
+  static void _confirmDelete(
+    BuildContext context, {
+    required bool isDark,
+    required bool isArabic,
+  }) {
     showDialog(
       context: context,
-      builder: (dialogCtx) => Directionality(
-        textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
-        child: AlertDialog(
-          backgroundColor: isDark ? const Color(0xFF16112C) : AppColors.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-            side: const BorderSide(color: AppColors.danger),
-          ),
-          title: Text(s.deleteAccountConfirmTitle, style: const TextStyle(color: AppColors.danger, fontWeight: FontWeight.bold, fontFamily: 'Cairo')),
-          content: Text(
-            s.deleteAccountConfirmMessage,
-            style: TextStyle(color: isDark ? AppColors.textMuted : AppColors.textSecondary, fontSize: 13, fontFamily: 'Cairo'),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogCtx),
-              child: Text(s.cancel, style: TextStyle(color: isDark ? Colors.white : AppColors.textPrimary)),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                Navigator.pop(dialogCtx);
-                _showToast(context, s.deleteRequestReceived, isDark: isDark);
-              },
-              style: ElevatedButton.styleFrom(backgroundColor: AppColors.danger),
-              child: Text(s.yesDelete, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontFamily: 'Cairo')),
-            ),
-          ],
-        ),
+      barrierDismissible: false,
+      builder: (_) => _DeleteAccountDialog(
+        parentContext: context,
+        isDark: isDark,
+        isArabic: isArabic,
       ),
     );
   }
 
-  static void _showToast(BuildContext context, String message, {bool isDark = true, Color? color}) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message, textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Cairo')),
-        backgroundColor: color ?? (isDark ? const Color(0xFF1E163B) : const Color(0xFF332B50)),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+  static void _showToast(
+    BuildContext context,
+    String message, {
+    bool isDark = true,
+    Color? color,
+  }) {
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            message,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.white),
+          ),
+          backgroundColor: color ?? AppColors.surface,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      );
+  }
+}
+
+class _EditProfileSheetContent extends StatefulWidget {
+  final BuildContext parentContext;
+  final bool isDark;
+  final bool isArabic;
+
+  const _EditProfileSheetContent({
+    required this.parentContext,
+    required this.isDark,
+    required this.isArabic,
+  });
+
+  @override
+  State<_EditProfileSheetContent> createState() =>
+      _EditProfileSheetContentState();
+}
+
+class _EditProfileSheetContentState extends State<_EditProfileSheetContent> {
+  final _nameCtrl = TextEditingController();
+  final _emailCtrl = TextEditingController();
+  bool _isLoadingInitial = true;
+  bool _isSaving = false;
+  String? _errorMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCurrentProfile();
+  }
+
+  Future<void> _loadCurrentProfile() async {
+    final user = AuthService.currentUser;
+    if (user != null) {
+      final meta = user.userMetadata;
+      _nameCtrl.text = (meta?['full_name'] ?? meta?['name'] ?? '')
+          .toString()
+          .trim();
+      _emailCtrl.text = (user.email ?? '').trim();
+    }
+
+    final profile = await AuthService.getProfileData();
+    if (!mounted) return;
+    setState(() {
+      if (_nameCtrl.text.trim().isEmpty && profile.fullName.isNotEmpty) {
+        _nameCtrl.text = profile.fullName;
+      }
+      if (_emailCtrl.text.trim().isEmpty && profile.email.isNotEmpty) {
+        _emailCtrl.text = profile.email;
+      }
+      _isLoadingInitial = false;
+    });
+  }
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _emailCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _handleSave() async {
+    final s = SettingsStrings(isArabic: widget.isArabic);
+    final name = _nameCtrl.text.trim();
+    final email = _emailCtrl.text.trim();
+
+    if (AuthService.currentUser == null) {
+      setState(() => _errorMessage = s.notSignedInError);
+      return;
+    }
+    if (name.isEmpty) {
+      setState(() => _errorMessage = s.enterValidName);
+      return;
+    }
+    if (!RegExp(r'^[\w\-\.]+@([\w\-]+\.)+[\w\-]{2,4}$').hasMatch(email)) {
+      setState(() => _errorMessage = s.enterValidEmail);
+      return;
+    }
+
+    setState(() {
+      _isSaving = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final emailPending = await AuthService.updateProfile(
+        fullName: name,
+        email: email,
+      );
+      if (!mounted) return;
+      Navigator.pop(context);
+      if (widget.parentContext.mounted) {
+        SettingsDialogs._showToast(
+          widget.parentContext,
+          emailPending ? s.emailConfirmationSent : s.changesSaved,
+          isDark: widget.isDark,
+          color: AppColors.success,
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isSaving = false;
+        _errorMessage = AuthService.parseAuthError(e);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = SettingsStrings(isArabic: widget.isArabic);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SettingsDialogs._sheetTitle(s.editProfile, widget.isDark),
+        const SizedBox(height: 18),
+        if (_errorMessage != null) SettingsDialogs._errorBanner(_errorMessage!),
+        if (_isLoadingInitial)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 28),
+            child: Center(
+              child: CircularProgressIndicator(color: AppColors.primaryLight),
+            ),
+          )
+        else ...[
+          SettingsDialogs._textField(
+            label: s.fullName,
+            hint: widget.isArabic ? 'أدخل اسمك الكامل' : 'Enter your full name',
+            controller: _nameCtrl,
+            icon: Icons.person_outline_rounded,
+            isDark: widget.isDark,
+            enabled: !_isSaving,
+          ),
+          const SizedBox(height: 14),
+          SettingsDialogs._textField(
+            label: s.emailAddress,
+            hint: widget.isArabic
+                ? 'أدخل بريدك الإلكتروني'
+                : 'Enter your email',
+            controller: _emailCtrl,
+            icon: Icons.email_outlined,
+            isDark: widget.isDark,
+            keyboardType: TextInputType.emailAddress,
+            enabled: !_isSaving,
+          ),
+          const SizedBox(height: 22),
+          SettingsDialogs._primaryButton(
+            text: s.saveChanges,
+            isLoading: _isSaving,
+            onPressed: _handleSave,
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _ChangePasswordSheetContent extends StatefulWidget {
+  final BuildContext parentContext;
+  final bool isDark;
+  final bool isArabic;
+
+  const _ChangePasswordSheetContent({
+    required this.parentContext,
+    required this.isDark,
+    required this.isArabic,
+  });
+
+  @override
+  State<_ChangePasswordSheetContent> createState() =>
+      _ChangePasswordSheetContentState();
+}
+
+class _ChangePasswordSheetContentState
+    extends State<_ChangePasswordSheetContent> {
+  final _newPassCtrl = TextEditingController();
+  final _confirmPassCtrl = TextEditingController();
+  bool _obscureNew = true;
+  bool _obscureConfirm = true;
+  bool _isUpdating = false;
+  bool _isSendingReset = false;
+  String? _errorMessage;
+
+  @override
+  void dispose() {
+    _newPassCtrl.dispose();
+    _confirmPassCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _handleUpdatePassword() async {
+    final s = SettingsStrings(isArabic: widget.isArabic);
+    final newPass = _newPassCtrl.text.trim();
+    final confirmPass = _confirmPassCtrl.text.trim();
+
+    if (AuthService.currentUser == null) {
+      setState(() => _errorMessage = s.notSignedInError);
+      return;
+    }
+    if (newPass.length < 6) {
+      setState(() => _errorMessage = s.passwordTooShort);
+      return;
+    }
+    if (newPass != confirmPass) {
+      setState(() => _errorMessage = s.passwordsDoNotMatch);
+      return;
+    }
+
+    setState(() {
+      _isUpdating = true;
+      _errorMessage = null;
+    });
+
+    try {
+      await AuthService.changePassword(newPassword: newPass);
+      if (!mounted) return;
+      Navigator.pop(context);
+      if (widget.parentContext.mounted) {
+        SettingsDialogs._showToast(
+          widget.parentContext,
+          s.passwordUpdatedSuccess,
+          isDark: widget.isDark,
+          color: AppColors.success,
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isUpdating = false;
+        _errorMessage = AuthService.parseAuthError(e);
+      });
+    }
+  }
+
+  Future<void> _handleSendResetLink() async {
+    final s = SettingsStrings(isArabic: widget.isArabic);
+    final email = AuthService.currentUser?.email?.trim() ?? '';
+    if (email.isEmpty) {
+      setState(() => _errorMessage = s.notSignedInError);
+      return;
+    }
+
+    setState(() {
+      _isSendingReset = true;
+      _errorMessage = null;
+    });
+
+    try {
+      await AuthService.resetPassword(email);
+      if (!mounted) return;
+      Navigator.pop(context);
+      if (widget.parentContext.mounted) {
+        SettingsDialogs._showToast(
+          widget.parentContext,
+          s.passwordResetSent,
+          isDark: widget.isDark,
+          color: AppColors.success,
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isSendingReset = false;
+        _errorMessage = AuthService.parseAuthError(e);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = SettingsStrings(isArabic: widget.isArabic);
+    final busy = _isUpdating || _isSendingReset;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SettingsDialogs._sheetTitle(s.changePassword, widget.isDark),
+        const SizedBox(height: 18),
+        if (_errorMessage != null) SettingsDialogs._errorBanner(_errorMessage!),
+        SettingsDialogs._textField(
+          label: s.newPassword,
+          hint: '••••••••',
+          controller: _newPassCtrl,
+          icon: Icons.lock_outline_rounded,
+          isDark: widget.isDark,
+          obscureText: _obscureNew,
+          enabled: !busy,
+          suffixIcon: AnimatedTapIcon(
+            icon: _obscureNew
+                ? Icons.visibility_off_rounded
+                : Icons.visibility_rounded,
+            size: 20,
+            onTap: () => setState(() => _obscureNew = !_obscureNew),
+          ),
+        ),
+        const SizedBox(height: 14),
+        SettingsDialogs._textField(
+          label: s.confirmNewPassword,
+          hint: '••••••••',
+          controller: _confirmPassCtrl,
+          icon: Icons.lock_reset_rounded,
+          isDark: widget.isDark,
+          obscureText: _obscureConfirm,
+          enabled: !busy,
+          suffixIcon: AnimatedTapIcon(
+            icon: _obscureConfirm
+                ? Icons.visibility_off_rounded
+                : Icons.visibility_rounded,
+            size: 20,
+            onTap: () => setState(() => _obscureConfirm = !_obscureConfirm),
+          ),
+        ),
+        const SizedBox(height: 22),
+        SettingsDialogs._primaryButton(
+          text: s.updatePasswordBtn,
+          isLoading: _isUpdating,
+          onPressed: busy ? null : _handleUpdatePassword,
+        ),
+        const SizedBox(height: 8),
+        TextButton(
+          onPressed: busy ? null : _handleSendResetLink,
+          child: _isSendingReset
+              ? const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(
+                    color: AppColors.primaryLight,
+                    strokeWidth: 2,
+                  ),
+                )
+              : Text(
+                  s.sendResetLinkInstead,
+                  style: const TextStyle(
+                    color: AppColors.primaryLight,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+        ),
+      ],
+    );
+  }
+}
+
+class _DeleteAccountDialog extends StatefulWidget {
+  final BuildContext parentContext;
+  final bool isDark;
+  final bool isArabic;
+
+  const _DeleteAccountDialog({
+    required this.parentContext,
+    required this.isDark,
+    required this.isArabic,
+  });
+
+  @override
+  State<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
+}
+
+class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
+  bool _isDeleting = false;
+  String? _errorMessage;
+
+  Future<void> _handleDelete() async {
+    final s = SettingsStrings(isArabic: widget.isArabic);
+    if (AuthService.currentUser == null) {
+      setState(() => _errorMessage = s.notSignedInError);
+      return;
+    }
+
+    setState(() {
+      _isDeleting = true;
+      _errorMessage = null;
+    });
+
+    try {
+      await AuthService.deleteAccount();
+      if (!mounted) return;
+      Navigator.pop(context);
+      if (widget.parentContext.mounted) {
+        SettingsDialogs._showToast(
+          widget.parentContext,
+          s.accountDeletedSuccess,
+          isDark: widget.isDark,
+        );
+        Navigator.of(
+          widget.parentContext,
+          rootNavigator: true,
+        ).pushNamedAndRemoveUntil(AppRoutes.login, (_) => false);
+      }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isDeleting = false;
+        _errorMessage = AuthService.parseAuthError(e);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = SettingsStrings(isArabic: widget.isArabic);
+
+    return Directionality(
+      textDirection: widget.isArabic ? TextDirection.rtl : TextDirection.ltr,
+      child: AlertDialog(
+        backgroundColor: AppColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: const BorderSide(color: AppColors.danger),
+        ),
+        title: Text(
+          s.deleteAccountConfirmTitle,
+          style: const TextStyle(
+            color: AppColors.danger,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (_errorMessage != null)
+              SettingsDialogs._errorBanner(_errorMessage!),
+            Text(
+              s.deleteAccountConfirmMessage,
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 13,
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: _isDeleting ? null : () => Navigator.pop(context),
+            child: Text(
+              s.cancel,
+              style: const TextStyle(color: AppColors.textPrimary),
+            ),
+          ),
+          ElevatedButton(
+            onPressed: _isDeleting ? null : _handleDelete,
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.danger),
+            child: _isDeleting
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      color: Colors.white,
+                      strokeWidth: 2,
+                    ),
+                  )
+                : Text(
+                    s.yesDelete,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+          ),
+        ],
       ),
     );
   }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../../core/app_colors.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/interactive_tile.dart';
 
 class SettingsNavTile extends StatelessWidget {
   final IconData icon;
@@ -8,6 +9,7 @@ class SettingsNavTile extends StatelessWidget {
   final Widget? trailing;
   final VoidCallback? onTap;
   final bool isDark;
+  final Color? accent;
 
   const SettingsNavTile({
     super.key,
@@ -17,31 +19,39 @@ class SettingsNavTile extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.isDark = true,
+    this.accent,
   });
 
   @override
   Widget build(BuildContext context) {
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final tileAccent = accent ?? iconColor;
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          child: Row(
+    return InteractiveTile(
+      accent: tileAccent,
+      style: TileStyle.slide,
+      radius: 14,
+      showSurface: false,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      onTap: onTap,
+      child: Builder(
+        builder: (tileContext) {
+          final isActive = InteractiveTileScope.isActive(tileContext);
+          return Row(
             children: [
-              Icon(icon, color: iconColor, size: 22),
+              AccentIcon(
+                icon: icon,
+                baseColor: iconColor,
+                accent: tileAccent,
+                size: 22,
+              ),
               const SizedBox(width: 14),
               Expanded(
                 child: Text(
                   title,
                   style: TextStyle(
-                    color: isDark ? Colors.white : AppColors.textPrimary,
+                    color: isActive ? tileAccent : AppColors.textPrimary,
                     fontSize: 14.5,
                     fontWeight: FontWeight.w500,
-                    fontFamily: 'Cairo',
                   ),
                 ),
               ),
@@ -50,13 +60,13 @@ class SettingsNavTile extends StatelessWidget {
                 const SizedBox(width: 6),
               ],
               Icon(
-                isRtl ? Icons.arrow_left_rounded : Icons.arrow_right_rounded,
-                color: isDark ? const Color(0xFF6B648B) : AppColors.textMuted,
-                size: 24,
+                Icons.arrow_forward_ios_rounded,
+                color: isActive ? tileAccent : AppColors.textSecondary,
+                size: 15,
               ),
             ],
-          ),
-        ),
+          );
+        },
       ),
     );
   }

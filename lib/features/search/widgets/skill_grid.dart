@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../../core/app_colors.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/glass_card.dart';
 
 class SkillGrid extends StatelessWidget {
   final ValueChanged<String> onSelect;
@@ -20,29 +21,23 @@ class SkillGrid extends StatelessWidget {
         for (int i = 0; i < _skills.length; i++) ...[
           if (i != 0) const SizedBox(width: 10),
           Expanded(
-            child: GestureDetector(
+            child: GlassCard(
+              padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 6),
+              borderRadius: 16,
               onTap: () => onSelect(_skills[i].$1),
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.border),
-                ),
-                child: Column(
-                  children: [
-                    Icon(_skills[i].$2, color: AppColors.primary, size: 28),
-                    const SizedBox(height: 6),
-                    Text(
-                      _skills[i].$1,
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
+              child: Column(
+                children: [
+                  Icon(_skills[i].$2, color: AppColors.primaryLight, size: 28),
+                  const SizedBox(height: 6),
+                  Text(
+                    _skills[i].$1,
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),

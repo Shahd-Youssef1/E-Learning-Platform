@@ -19,7 +19,7 @@ class AppData {
       'level': 'Beginner',
       'hours': 20,
       'lessons': 30,
-      'progress': 60,
+      'progress': 0,
       'description': 'Learn Flutter and build mobile applications.',
     },
     {
@@ -31,7 +31,7 @@ class AppData {
       'level': 'Beginner',
       'hours': 15,
       'lessons': 24,
-      'progress': 35,
+      'progress': 0,
       'description': 'Learn user interface and user experience design.',
     },
     {
@@ -43,7 +43,7 @@ class AppData {
       'level': 'Intermediate',
       'hours': 18,
       'lessons': 26,
-      'progress': 20,
+      'progress': 0,
       'description': 'Learn digital marketing strategies.',
     },
     {
@@ -67,7 +67,7 @@ class AppData {
       'level': 'Intermediate',
       'hours': 25,
       'lessons': 35,
-      'progress': 45,
+      'progress': 0,
       'description': 'Learn data analysis and visualization.',
     },
     {

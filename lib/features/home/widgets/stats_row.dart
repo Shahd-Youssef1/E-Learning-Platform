@@ -1,60 +1,116 @@
 import 'package:flutter/material.dart';
-import '../../../core/app_colors.dart';
+import '../../../core/theme/accent_colors.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/app_strings.dart';
+import '../../../core/widgets/interactive_tile.dart';
 
 class StatsRow extends StatelessWidget {
-  const StatsRow({super.key});
+  final int studyHours;
+  final int completedLessons;
+  final int streakDays;
+
+  const StatsRow({
+    super.key,
+    this.studyHours = 0,
+    this.completedLessons = 0,
+    this.streakDays = 0,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return const Row(
+    return Row(
       children: [
-        Expanded(child: _StatItem(value: '18', label: 'Hours', icon: Icons.schedule_rounded)),
-        SizedBox(width: 10),
-        Expanded(child: _StatItem(value: '45', label: 'Lessons', icon: Icons.menu_book_rounded)),
-        SizedBox(width: 10),
-        Expanded(child: _StatItem(value: '7', label: 'Day streak', icon: Icons.local_fire_department_rounded)),
+        Expanded(
+          child: _StatCard(
+            value: '$studyHours',
+            label: AppStrings.studyHoursStat,
+            accent: Accents.courses,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: _StatCard(
+            value: '$completedLessons',
+            label: AppStrings.completedLessonsStat,
+            accent: Accents.progress,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: _StatCard(
+            value: '$streakDays',
+            label: AppStrings.streakDaysStat,
+            accent: Accents.marketing,
+            trailingIcon: Icons.local_fire_department_rounded,
+          ),
+        ),
       ],
     );
   }
 }
 
-class _StatItem extends StatelessWidget {
+class _StatCard extends StatelessWidget {
   final String value;
   final String label;
-  final IconData icon;
+  final Color accent;
+  final IconData? trailingIcon;
 
-  const _StatItem({
+  const _StatCard({
     required this.value,
     required this.label,
-    required this.icon,
+    required this.accent,
+    this.trailingIcon,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 14),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        children: [
-          Icon(icon, color: AppColors.primary, size: 20),
-          const SizedBox(height: 6),
-          Text(
-            value,
-            style: const TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          Text(
-            label,
-            style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
-          ),
-        ],
+    return InteractiveTile(
+      accent: accent,
+      style: TileStyle.tilt,
+      radius: 20,
+      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+      child: Builder(
+        builder: (context) {
+          final active = InteractiveTileScope.isActive(context);
+
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    value,
+                    style: TextStyle(
+                      color: active ? accent : AppColors.textPrimary,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  if (trailingIcon != null) ...[
+                    const SizedBox(width: 4),
+                    AccentIcon(
+                      icon: trailingIcon!,
+                      accent: accent,
+                      baseColor: AppColors.fire,
+                      size: 20,
+                    ),
+                  ],
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

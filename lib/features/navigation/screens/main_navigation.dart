@@ -1,41 +1,64 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/app_notifier.dart';
 import '../../courses/screens/courses_screen.dart';
 import '../../home/screens/home_screen.dart';
-import '../../settings/screens/settings_screen.dart';
+import '../../progress/screens/progress_screen.dart';
+import '../../quiz/screens/quizzes_list_screen.dart';
+import '../../profile/screens/profile_screen.dart';
 import '../widgets/bottom_nav_bar.dart';
-import 'placeholder_screen.dart';
 
 class MainNavigation extends StatefulWidget {
-  const MainNavigation({super.key});
+  final int initialIndex;
+
+  const MainNavigation({
+    super.key,
+    this.initialIndex = 0,
+  });
 
   @override
   State<MainNavigation> createState() => _MainNavigationState();
 }
 
 class _MainNavigationState extends State<MainNavigation> {
-  int currentIndex = 0;
+  late int currentIndex;
+
+  @override
+  void initState() {
+    super.initState();
+    currentIndex = widget.initialIndex;
+  }
 
   final List<Widget> screens = const [
     HomeScreen(),
     CoursesScreen(),
-    PlaceholderScreen(title: 'Progress'),
-    PlaceholderScreen(title: 'Quizzes'),
-    SettingsScreen(showBottomBar: false),
+    ProgressScreen(),
+    QuizzesListScreen(),
+    ProfileScreen(),
   ];
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: IndexedStack(index: currentIndex, children: screens),
-      bottomNavigationBar: BottomNavBar(
-        currentIndex: currentIndex,
-        onTap: (index) {
-          setState(() {
-            currentIndex = index;
-          });
-        },
-      ),
+    return AnimatedBuilder(
+      animation: AppNotifier.instance,
+      builder: (context, _) {
+        return Directionality(
+          textDirection: AppNotifier.instance.textDirection,
+          child: Scaffold(
+            backgroundColor: Colors.transparent,
+            extendBody: true,
+            body: IndexedStack(index: currentIndex, children: screens),
+            bottomNavigationBar: BottomNavBar(
+              currentIndex: currentIndex,
+              onTap: (index) {
+                setState(() {
+                  currentIndex = index;
+                });
+              },
+            ),
+          ),
+        );
+      },
     );
   }
 }

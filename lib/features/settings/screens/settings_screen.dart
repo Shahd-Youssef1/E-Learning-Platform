@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
-import '../../../core/app_colors.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/app_notifier.dart';
+import '../../../core/widgets/animated_tap_icon.dart';
+import '../../navigation/widgets/bottom_nav_bar.dart';
 import '../widgets/settings_widgets.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -19,27 +22,26 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  late bool _darkMode;
+  bool get _darkMode => AppNotifier.instance.isDark;
   bool _appNotifications = true;
   bool _dailyStudyReminder = true;
   bool _wifiOnlyDownload = false;
 
-  String _selectedLanguage = 'العربية';
-  bool get _isArabic => _selectedLanguage == 'العربية';
+  String get _selectedLanguage => AppNotifier.instance.language;
+  bool get _isArabic => AppNotifier.instance.isArabic;
   SettingsStrings get _s => SettingsStrings(isArabic: _isArabic);
   int _currentNavIndex = 4;
 
   @override
   void initState() {
     super.initState();
-    _darkMode = widget.isDarkMode ?? true;
   }
 
   @override
   void didUpdateWidget(covariant SettingsScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.isDarkMode != null && widget.isDarkMode != _darkMode) {
-      setState(() => _darkMode = widget.isDarkMode!);
+      AppNotifier.instance.setDarkMode(widget.isDarkMode!);
     }
   }
 
@@ -51,12 +53,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
           content: Text(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontFamily: 'Cairo'),
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w600,
+            ),
           ),
-          backgroundColor: _darkMode ? const Color(0xFF1E163B) : const Color(0xFF332B50),
+          backgroundColor: AppColors.surface,
           behavior: SnackBarBehavior.floating,
           duration: const Duration(seconds: 2),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
           margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
         ),
       );
@@ -64,14 +71,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final gradientColors = _darkMode
-        ? const [Color(0xFF221147), Color(0xFF130D26), Color(0xFF090614)]
-        : const [AppColors.surface, AppColors.background, AppColors.surfaceSecondary];
-
     return Directionality(
       textDirection: _isArabic ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
-        backgroundColor: _darkMode ? const Color(0xFF090614) : AppColors.background,
+        backgroundColor: Colors.transparent,
+        extendBody: widget.showBottomBar,
         bottomNavigationBar: widget.showBottomBar
             ? SettingsBottomBar(
                 currentIndex: _currentNavIndex,
@@ -81,216 +85,225 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   setState(() => _currentNavIndex = index);
                   if (index != 4) {
                     final labels = _isArabic
-                        ? ['الرئيسية', 'الكورسات', 'تقدمي', 'الاختبارات', 'حسابي']
+                        ? [
+                            'الرئيسية',
+                            'الكورسات',
+                            'تقدمي',
+                            'الاختبارات',
+                            'حسابي',
+                          ]
                         : ['Home', 'Courses', 'Progress', 'Quizzes', 'Profile'];
-                    _showFeedback(_isArabic ? 'الانتقال إلى: ${labels[index]}' : 'Go to: ${labels[index]}');
+                    _showFeedback(
+                      _isArabic
+                          ? 'الانتقال إلى: ${labels[index]}'
+                          : 'Go to: ${labels[index]}',
+                    );
                   }
                 },
               )
             : null,
-        body: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: gradientColors,
-              stops: const [0.0, 0.45, 1.0],
-            ),
-          ),
-          child: SafeArea(
-            bottom: false,
-            child: Column(
-              children: [
-                _buildAppBar(context),
-                Expanded(
-                  child: SingleChildScrollView(
-                    physics: const BouncingScrollPhysics(),
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    child: Column(
-                      children: [
-                        // Section 1: Preferences / التفضيلات
-                        SettingsSection(
-                          title: _s.preferences,
-                          isDark: _darkMode,
-                          children: [
-                            SettingsSwitchTile(
-                              icon: Icons.nightlight_round,
-                              iconColor: AppColors.warning,
-                              title: _s.darkMode,
-                              value: _darkMode,
-                              isDark: _darkMode,
-                              onChanged: (val) {
-                                setState(() => _darkMode = val);
-                                widget.onThemeChanged?.call(val);
-                                _showFeedback(val ? _s.darkModeOn : _s.darkModeOff);
-                              },
-                            ),
-                            SettingsSwitchTile(
-                              icon: Icons.notifications_rounded,
-                              iconColor: AppColors.warning,
-                              title: _s.notifications,
-                              value: _appNotifications,
-                              isDark: _darkMode,
-                              onChanged: (val) {
-                                setState(() => _appNotifications = val);
-                                _showFeedback(val ? _s.notificationsOn : _s.notificationsOff);
-                              },
-                            ),
-                            SettingsSwitchTile(
-                              icon: Icons.alarm_rounded,
-                              iconColor: AppColors.danger,
-                              title: _s.studyReminder,
-                              value: _dailyStudyReminder,
-                              isDark: _darkMode,
-                              onChanged: (val) {
-                                setState(() => _dailyStudyReminder = val);
-                                _showFeedback(val ? _s.reminderOn : _s.reminderOff);
-                              },
-                            ),
-                            SettingsSwitchTile(
-                              icon: Icons.signal_cellular_alt_rounded,
-                              iconColor: AppColors.warning,
-                              title: _s.wifiOnly,
-                              value: _wifiOnlyDownload,
-                              isDark: _darkMode,
-                              onChanged: (val) {
-                                setState(() => _wifiOnlyDownload = val);
-                                _showFeedback(val ? _s.wifiOnlyOn : _s.wifiOnlyOff);
-                              },
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 20),
-
-                        // Section 2: Account / الحساب
-                        SettingsSection(
-                          title: _s.account,
-                          isDark: _darkMode,
-                          children: [
-                            SettingsNavTile(
-                              icon: Icons.language_rounded,
-                              iconColor: AppColors.info,
-                              title: _s.language,
-                              isDark: _darkMode,
-                              trailing: Text(
-                                _selectedLanguage,
-                                style: TextStyle(
-                                  color: _darkMode ? const Color(0xFFA19DB8) : AppColors.textSecondary,
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w600,
-                                  fontFamily: 'Cairo',
-                                ),
-                              ),
-                              onTap: () async {
-                                final chosenLang = await SettingsDialogs.showLanguageSheet(
-                                  context,
-                                  currentLanguage: _selectedLanguage,
-                                  isDark: _darkMode,
-                                  isArabic: _isArabic,
-                                );
-                                if (chosenLang != null && chosenLang != _selectedLanguage) {
-                                  setState(() => _selectedLanguage = chosenLang);
-                                  _showFeedback(chosenLang == 'العربية'
-                                      ? 'تم تحويل لغة التطبيق إلى العربية'
-                                      : 'Language switched to English');
-                                }
-                              },
-                            ),
-                            SettingsNavTile(
-                              icon: Icons.person_rounded,
-                              iconColor: AppColors.info,
-                              title: _s.editProfile,
-                              isDark: _darkMode,
-                              onTap: () => SettingsDialogs.showEditProfileSheet(
-                                context,
-                                isDark: _darkMode,
-                                isArabic: _isArabic,
-                              ),
-                            ),
-                            SettingsNavTile(
-                              icon: Icons.lock_rounded,
-                              iconColor: AppColors.warning,
-                              title: _s.privacySecurity,
-                              isDark: _darkMode,
-                              onTap: () => SettingsDialogs.showPrivacySheet(
-                                context,
-                                isDark: _darkMode,
-                                isArabic: _isArabic,
-                              ),
-                            ),
-                            SettingsNavTile(
-                              icon: Icons.credit_card_rounded,
-                              iconColor: AppColors.warning,
-                              title: _s.subscriptionPayment,
-                              isDark: _darkMode,
-                              onTap: () => SettingsDialogs.showSubscriptionSheet(
-                                context,
-                                isDark: _darkMode,
-                                isArabic: _isArabic,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 20),
-
-                        // Section 3: Support / الدعم
-                        SettingsSection(
-                          title: _s.support,
-                          isDark: _darkMode,
-                          children: [
-                            SettingsNavTile(
-                              icon: Icons.help_rounded,
-                              iconColor: AppColors.danger,
-                              title: _s.helpCenter,
-                              isDark: _darkMode,
-                              onTap: () => SettingsDialogs.showHelpCenterSheet(
-                                context,
-                                isDark: _darkMode,
-                                isArabic: _isArabic,
-                              ),
-                            ),
-                            SettingsNavTile(
-                              icon: Icons.chat_bubble_rounded,
-                              iconColor: _darkMode ? Colors.white : AppColors.textPrimary,
-                              title: _s.contactUs,
-                              isDark: _darkMode,
-                              onTap: () => SettingsDialogs.showContactSheet(
-                                context,
-                                isDark: _darkMode,
-                                isArabic: _isArabic,
-                              ),
-                            ),
-                            SettingsNavTile(
-                              icon: Icons.star_rounded,
-                              iconColor: AppColors.warning,
-                              title: _s.rateApp,
-                              isDark: _darkMode,
-                              onTap: () => SettingsDialogs.showRateAppDialog(
-                                context,
-                                isDark: _darkMode,
-                                isArabic: _isArabic,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 24),
-
-                        // Version info
-                        Text(
-                          'EduFlow v2.4.0',
-                          style: TextStyle(
-                            color: _darkMode ? const Color(0xFF6B648B) : AppColors.textMuted,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              _buildAppBar(context),
+              Expanded(
+                child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  padding: EdgeInsetsDirectional.fromSTEB(
+                    16,
+                    8,
+                    16,
+                    widget.showBottomBar
+                        ? BottomNavBar.scrollBottomPadding(context)
+                        : 24,
+                  ),
+                  child: Column(
+                    children: [
+                      // Section 1: Preferences / التفضيلات
+                      SettingsSection(
+                        title: _s.preferences,
+                        isDark: _darkMode,
+                        children: [
+                          SettingsSwitchTile(
+                            icon: Icons.nightlight_round,
+                            iconColor: AppColors.warning,
+                            title: _s.darkMode,
+                            value: _darkMode,
+                            isDark: _darkMode,
+                            onChanged: (val) {
+                              AppNotifier.instance.setDarkMode(val);
+                              setState(() {});
+                              widget.onThemeChanged?.call(val);
+                              _showFeedback(
+                                val ? _s.darkModeOn : _s.darkModeOff,
+                              );
+                            },
                           ),
+                          SettingsSwitchTile(
+                            icon: Icons.notifications_rounded,
+                            iconColor: AppColors.warning,
+                            title: _s.notifications,
+                            value: _appNotifications,
+                            isDark: _darkMode,
+                            onChanged: (val) {
+                              setState(() => _appNotifications = val);
+                              _showFeedback(
+                                val ? _s.notificationsOn : _s.notificationsOff,
+                              );
+                            },
+                          ),
+                          SettingsSwitchTile(
+                            icon: Icons.alarm_rounded,
+                            iconColor: AppColors.danger,
+                            title: _s.studyReminder,
+                            value: _dailyStudyReminder,
+                            isDark: _darkMode,
+                            onChanged: (val) {
+                              setState(() => _dailyStudyReminder = val);
+                              _showFeedback(
+                                val ? _s.reminderOn : _s.reminderOff,
+                              );
+                            },
+                          ),
+                          SettingsSwitchTile(
+                            icon: Icons.signal_cellular_alt_rounded,
+                            iconColor: AppColors.warning,
+                            title: _s.wifiOnly,
+                            value: _wifiOnlyDownload,
+                            isDark: _darkMode,
+                            onChanged: (val) {
+                              setState(() => _wifiOnlyDownload = val);
+                              _showFeedback(
+                                val ? _s.wifiOnlyOn : _s.wifiOnlyOff,
+                              );
+                            },
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 20),
+
+                      // Section 2: Account / الحساب
+                      SettingsSection(
+                        title: _s.account,
+                        isDark: _darkMode,
+                        children: [
+                          SettingsNavTile(
+                            icon: Icons.language_rounded,
+                            iconColor: AppColors.info,
+                            title: _s.language,
+                            isDark: _darkMode,
+                            trailing: Text(
+                              _selectedLanguage,
+                              style: const TextStyle(
+                                color: AppColors.textSecondary,
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            onTap: () async {
+                              final chosenLang =
+                                  await SettingsDialogs.showLanguageSheet(
+                                    context,
+                                    currentLanguage: _selectedLanguage,
+                                    isDark: _darkMode,
+                                    isArabic: _isArabic,
+                                  );
+                              if (chosenLang != null &&
+                                  chosenLang != _selectedLanguage) {
+                                AppNotifier.instance.setLanguage(chosenLang);
+                                setState(() {});
+                                _showFeedback(
+                                  chosenLang == 'العربية'
+                                      ? 'تم تحويل لغة التطبيق إلى العربية'
+                                      : 'Language switched to English',
+                                );
+                              }
+                            },
+                          ),
+                          SettingsNavTile(
+                            icon: Icons.person_rounded,
+                            iconColor: AppColors.info,
+                            title: _s.editProfile,
+                            isDark: _darkMode,
+                            onTap: () => SettingsDialogs.showEditProfileSheet(
+                              context,
+                              isDark: _darkMode,
+                              isArabic: _isArabic,
+                            ),
+                          ),
+                          SettingsNavTile(
+                            icon: Icons.lock_rounded,
+                            iconColor: AppColors.warning,
+                            title: _s.privacySecurity,
+                            isDark: _darkMode,
+                            onTap: () => SettingsDialogs.showPrivacySheet(
+                              context,
+                              isDark: _darkMode,
+                              isArabic: _isArabic,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 20),
+
+                      // Section 3: Support / الدعم
+                      SettingsSection(
+                        title: _s.support,
+                        isDark: _darkMode,
+                        children: [
+                          SettingsNavTile(
+                            icon: Icons.help_rounded,
+                            iconColor: AppColors.danger,
+                            title: _s.helpCenter,
+                            isDark: _darkMode,
+                            onTap: () => SettingsDialogs.showHelpCenterSheet(
+                              context,
+                              isDark: _darkMode,
+                              isArabic: _isArabic,
+                            ),
+                          ),
+                          SettingsNavTile(
+                            icon: Icons.chat_bubble_rounded,
+                            iconColor: Colors.white,
+                            title: _s.contactUs,
+                            isDark: _darkMode,
+                            onTap: () => SettingsDialogs.showContactSheet(
+                              context,
+                              isDark: _darkMode,
+                              isArabic: _isArabic,
+                            ),
+                          ),
+                          SettingsNavTile(
+                            icon: Icons.star_rounded,
+                            iconColor: AppColors.warning,
+                            title: _s.rateApp,
+                            isDark: _darkMode,
+                            onTap: () => SettingsDialogs.showRateAppDialog(
+                              context,
+                              isDark: _darkMode,
+                              isArabic: _isArabic,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 24),
+
+                      // Version info
+                      const Text(
+                        'EduFlow v2.4.0',
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
                         ),
-                        const SizedBox(height: 16),
-                      ],
-                    ),
+                      ),
+                      const SizedBox(height: 16),
+                    ],
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -299,45 +312,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Widget _buildAppBar(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 12),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          GestureDetector(
-            onTap: () => Navigator.canPop(context) ? Navigator.pop(context) : _showFeedback(_s.rootScreenFeedback),
-            child: Container(
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(
-                color: _darkMode ? const Color(0xFF1E1738) : AppColors.surface,
-                shape: BoxShape.circle,
-                border: Border.all(color: _darkMode ? const Color(0xFF251C42) : AppColors.border),
-                boxShadow: _darkMode
-                    ? null
-                    : [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.05),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-              ),
-              child: Icon(
-                _isArabic ? Icons.arrow_forward_rounded : Icons.arrow_back_rounded,
-                color: _darkMode ? Colors.white : AppColors.textPrimary,
-                size: 20,
-              ),
-            ),
+          AnimatedTapIcon(
+            icon: Icons.arrow_back_rounded,
+            size: 20,
+            useSurface: true,
+            borderRadius: 22,
+            onTap: () => Navigator.canPop(context)
+                ? Navigator.pop(context)
+                : _showFeedback(_s.rootScreenFeedback),
           ),
           Expanded(
             child: Text(
               _s.title,
               textAlign: TextAlign.center,
-              style: TextStyle(
-                color: _darkMode ? Colors.white : AppColors.textPrimary,
+              style: const TextStyle(
+                color: AppColors.textPrimary,
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                fontFamily: 'Cairo',
               ),
             ),
           ),

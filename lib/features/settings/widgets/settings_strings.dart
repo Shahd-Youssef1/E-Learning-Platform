@@ -12,8 +12,8 @@ class SettingsStrings {
 
   // Preferences items & Feedback
   String get darkMode => isArabic ? 'الوضع الداكن' : 'Dark Mode';
-  String get darkModeOn => isArabic ? 'تم تفعيل الوضع الداكن 🌙' : 'Dark Mode enabled 🌙';
-  String get darkModeOff => isArabic ? 'تم تفعيل الوضع النهاري (Light Mode) ☀️' : 'Light Mode enabled ☀️';
+  String get darkModeOn => isArabic ? 'تم تفعيل الوضع الداكن' : 'Dark Mode enabled';
+  String get darkModeOff => isArabic ? 'تم تفعيل الوضع النهاري (Light Mode)' : 'Light Mode enabled';
   String get notifications => isArabic ? 'إشعارات التطبيق' : 'App Notifications';
   String get notificationsOn => isArabic ? 'تم تفعيل الإشعارات' : 'Notifications enabled';
   String get notificationsOff => isArabic ? 'تم كتم الإشعارات' : 'Notifications muted';
@@ -28,7 +28,6 @@ class SettingsStrings {
   String get language => isArabic ? 'اللغة' : 'Language';
   String get editProfile => isArabic ? 'تعديل الملف الشخصي' : 'Edit Profile';
   String get privacySecurity => isArabic ? 'الخصوصية والأمان' : 'Privacy & Security';
-  String get subscriptionPayment => isArabic ? 'الاشتراك والدفع' : 'Subscription & Payment';
 
   // Support
   String get helpCenter => isArabic ? 'مركز المساعدة' : 'Help Center';
@@ -39,12 +38,27 @@ class SettingsStrings {
   String get chooseLanguage => isArabic ? 'اختر لغة التطبيق' : 'Choose App Language';
   String get saveChanges => isArabic ? 'حفظ التعديلات' : 'Save Changes';
   String get changesSaved => isArabic ? 'تم حفظ التعديلات بنجاح!' : 'Changes saved successfully!';
+  String get emailConfirmationSent => isArabic
+      ? 'تم تحديث الاسم وإرسال رابط تأكيد البريد الإلكتروني الجديد'
+      : 'Name updated & confirmation link sent to your new email';
   String get fullName => isArabic ? 'الاسم الكامل' : 'Full Name';
   String get emailAddress => isArabic ? 'البريد الإلكتروني' : 'Email Address';
+  String get enterValidName => isArabic ? 'يرجى إدخال الاسم الكامل' : 'Please enter your full name';
+  String get enterValidEmail => isArabic ? 'يرجى إدخال بريد إلكتروني صالح' : 'Please enter a valid email address';
+  String get notSignedInError => isArabic
+      ? 'يرجى تسجيل الدخول أولاً لتحديث بيانات الحساب'
+      : 'Please sign in first to update your account';
 
   // Dialogs: Privacy & Delete
   String get changePassword => isArabic ? 'تغيير كلمة المرور' : 'Change Password';
-  String get passwordSubtitle => isArabic ? 'آخر تحديث منذ 3 أشهر' : 'Last updated 3 months ago';
+  String get passwordSubtitle => isArabic ? 'تعيين كلمة مرور جديدة عبر حسابك في Supabase' : 'Update your account password in Supabase';
+  String get newPassword => isArabic ? 'كلمة المرور الجديدة' : 'New Password';
+  String get confirmNewPassword => isArabic ? 'تأكيد كلمة المرور الجديدة' : 'Confirm New Password';
+  String get passwordTooShort => isArabic ? 'كلمة المرور يجب ألا تقل عن 6 أحرف' : 'Password must be at least 6 characters';
+  String get passwordsDoNotMatch => isArabic ? 'كلمتا المرور غير متطابقتين' : 'Passwords do not match';
+  String get updatePasswordBtn => isArabic ? 'تحديث كلمة المرور' : 'Update Password';
+  String get passwordUpdatedSuccess => isArabic ? 'تم تحديث كلمة المرور بنجاح' : 'Password updated successfully';
+  String get sendResetLinkInstead => isArabic ? 'إرسال رابط إعادة التعيين عبر البريد' : 'Send password reset link via email';
   String get passwordResetSent => isArabic ? 'تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك' : 'Password reset link sent to your email';
   String get deleteAccount => isArabic ? 'حذف الحساب نهائياً' : 'Delete Account Permanently';
   String get deleteAccountConfirmTitle => isArabic ? 'تأكيد حذف الحساب' : 'Confirm Account Deletion';
@@ -53,7 +67,7 @@ class SettingsStrings {
       : 'Are you sure you want to permanently delete your account? All associated courses and certificates will be lost.';
   String get cancel => isArabic ? 'إلغاء' : 'Cancel';
   String get yesDelete => isArabic ? 'نعم، احذف' : 'Yes, Delete';
-  String get deleteRequestReceived => isArabic ? 'تم استلام طلب حذف الحساب بنجاح.' : 'Account deletion request received.';
+  String get accountDeletedSuccess => isArabic ? 'تم حذف بيانات الحساب وتسجيل الخروج بنجاح.' : 'Account data deleted and signed out.';
 
   // Help Center
   String get helpCenterTitle => isArabic ? 'مركز المساعدة والأسئلة الشائعة' : 'Help Center & FAQ';
@@ -88,11 +102,11 @@ class SettingsStrings {
       if (rating <= 2) return 'سنعمل جاهدين لتحسين تجربتك';
       if (rating == 3) return 'شكراً لك، نسعى للأفضل دائماً';
       if (rating == 4) return 'سعداء جداً بإعجابك بالتطبيق!';
-      return 'شكراً لثقتك الغالية في EduFlow! 🌟';
+      return 'شكراً لثقتك الغالية في EduFlow!';
     }
     if (rating <= 2) return 'We will work hard to improve your experience';
     if (rating == 3) return 'Thank you, we always strive for better';
     if (rating == 4) return 'Glad you enjoy using the app!';
-    return 'Thank you for your trust in EduFlow! 🌟';
+    return 'Thank you for your trust in EduFlow!';
   }
 }

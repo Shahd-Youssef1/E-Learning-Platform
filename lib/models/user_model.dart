@@ -16,9 +16,9 @@ class UserModel {
   factory UserModel.fromJson(Map<String, dynamic> json) {
     return UserModel(
       id: json['id'].toString(),
-      name: json['name'] as String,
-      email: json['email'] as String,
-      isPro: json['isPro'] as bool? ?? false,
+      name: (json['name'] ?? json['full_name'] ?? '') as String,
+      email: (json['email'] ?? '') as String,
+      isPro: (json['is_pro'] ?? json['isPro'] ?? false) as bool,
       image: json['image'] as String?,
     );
   }
@@ -28,7 +28,7 @@ class UserModel {
       'id': id,
       'name': name,
       'email': email,
-      'isPro': isPro,
+      'is_pro': isPro,
       'image': image,
     };
   }

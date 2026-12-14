@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'auth_colors.dart';
+import '../../../core/theme/app_colors.dart';
 
 class AuthOptionsRow extends StatelessWidget {
   final bool rememberMe;
@@ -18,7 +18,7 @@ class AuthOptionsRow extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        // Left: "تذكرني ☑"
+        // Start: "تذكرني"
         GestureDetector(
           onTap: () => onRememberMeChanged(!rememberMe),
           child: Row(
@@ -29,9 +29,9 @@ class AuthOptionsRow extends StatelessWidget {
                 height: 20,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(5),
-                  color: rememberMe ? AuthColors.purpleGlow : Colors.transparent,
+                  color: rememberMe ? AppColors.primary : Colors.transparent,
                   border: Border.all(
-                    color: rememberMe ? AuthColors.purpleGlow : AuthColors.textDim,
+                    color: rememberMe ? AppColors.primary : AppColors.textSecondary,
                     width: 1.5,
                   ),
                 ),
@@ -43,26 +43,24 @@ class AuthOptionsRow extends StatelessWidget {
               const Text(
                 'تذكرني',
                 style: TextStyle(
-                  color: AuthColors.textMuted,
+                  color: AppColors.textSecondary,
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
-                  fontFamily: 'Cairo',
                 ),
               ),
             ],
           ),
         ),
 
-        // Right: "نسيت كلمة المرور؟"
+        // End: "نسيت كلمة المرور؟"
         GestureDetector(
           onTap: onForgotPasswordTap,
           child: const Text(
             'نسيت كلمة المرور؟',
             style: TextStyle(
-              color: AuthColors.textMuted,
+              color: AppColors.textSecondary,
               fontSize: 13,
               fontWeight: FontWeight.w500,
-              fontFamily: 'Cairo',
             ),
           ),
         ),

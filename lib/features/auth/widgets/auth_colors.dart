@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/app_colors.dart';
 
-/// Colors specific to authentication screens
+/// Unified dark-purple design tokens for authentication screens.
 class AuthColors {
-  static const Color bgTop = Color(0xFF221147);
-  static const Color bgMid = Color(0xFF120C24);
-  static const Color bgBottom = Color(0xFF090614);
-  static const Color fieldBg = Color(0xFF18132B);
-  static const Color fieldBorder = Color(0xFF2D244C);
-  static const Color textMuted = Color(0xFFA19DB8);
-  static const Color textDim = Color(0xFF766E8F);
-  static const Color purpleGlow = Color(0xFF8B5CF6);
-  static const Color pinkAccent = Color(0xFFEC4899);
+  static Color get bgTop => AppColors.bgTop;
+  static Color get bgMid => AppColors.bgMid;
+  static Color get bgBottom => AppColors.bgBottom;
+  static Color get fieldBg => AppColors.surface.withValues(alpha: 0.8);
+  static Color get fieldBorder => AppColors.border;
+  static Color get textPrimary => AppColors.textPrimary;
+  static Color get textMuted => AppColors.textSecondary;
+  static Color get textDim => AppColors.textSecondary;
+  static const Color purpleGlow = AppColors.primaryLight;
+  static const Color pinkAccent = AppColors.accent;
 }
