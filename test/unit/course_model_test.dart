@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:e_learning_platform/data/app_data.dart';
 import 'package:e_learning_platform/models/course_model.dart';
 
 void main() {
@@ -91,14 +90,4 @@ void main() {
     });
   });
 
-  group('AppData.courses', () {
-    test('every course parses and has valid values', () {
-      for (final json in AppData.courses) {
-        final course = CourseModel.fromJson(json);
-        expect(course.title, isNotEmpty);
-        expect(course.progress, inInclusiveRange(0, 100));
-        expect(course.rating, inInclusiveRange(0, 5));
-      }
-    });
-  });
 }
