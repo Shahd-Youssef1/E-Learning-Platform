@@ -14,6 +14,7 @@ import '../../certificates/services/certificate_service.dart';
 import '../../quiz/services/quiz_service.dart';
 import '../../settings/screens/settings_screen.dart';
 import '../services/profile_service.dart';
+import 'favorites_screen.dart';
 import 'my_courses_screen.dart';
 import 'my_quizzes_screen.dart';
 
@@ -167,8 +168,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           _buildAvatar(),
                           const SizedBox(height: 14),
                           _buildUserInfo(),
-                          const SizedBox(height: 8),
-                          _buildProBadge(isArabic),
                           const SizedBox(height: 24),
                           _buildStatsRow(isArabic),
                           const SizedBox(height: 28),
@@ -243,37 +242,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           style: const TextStyle(color: AppColors.textSecondary, fontSize: 14),
         ),
       ],
-    );
-  }
-
-  // ─── EduFlow Pro Badge ────────────────────────────────
-  Widget _buildProBadge(bool isArabic) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      decoration: BoxDecoration(
-        color: AppColors.primary.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.4)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(
-            Icons.workspace_premium_rounded,
-            color: Color(0xFFFBBF24),
-            size: 16,
-          ),
-          const SizedBox(width: 6),
-          Text(
-            isArabic ? 'عضو EduFlow Pro' : 'EduFlow Pro Member',
-            style: const TextStyle(
-              color: AppColors.primaryLight,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
     );
   }
 
@@ -669,6 +637,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(builder: (_) => const MyCoursesScreen()),
+                ).then((_) => _loadProfileData());
+              },
+            ),
+            _divider(),
+            _navTile(
+              icon: Icons.favorite_rounded,
+              iconColor: Accents.favorites,
+              label: AppStrings.favoritesBtn,
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const FavoritesScreen()),
                 ).then((_) => _loadProfileData());
               },
             ),

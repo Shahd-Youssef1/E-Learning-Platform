@@ -152,25 +152,20 @@ class _ProgressScreenState extends State<ProgressScreen> {
                         ),
                         const SizedBox(height: 22),
 
-                        // Weekly Activity Bar Chart
+                        // Weekly Activity Bar Chart (Real lesson completion days)
                         WeeklyActivityChart(
                           totalHours: isArabic
                               ? '${stats.studyHours} ساعة'
                               : '${stats.studyHours} hrs',
-                          dayValues: [
-                            stats.studyHours > 0 ? 0.3 : 0.0,
-                            stats.studyHours > 1 ? 0.6 : 0.0,
-                            stats.studyHours > 2 ? 0.8 : 0.0,
-                            stats.studyHours > 0 ? 1.0 : 0.0,
-                            0.0,
-                            0.0,
-                            0.0,
-                          ],
+                          dayValues: stats.weeklyActivity,
                         ),
                         const SizedBox(height: 22),
 
-                        // Achievements Grid
-                        const AchievementsGrid(),
+                        // Achievements Grid (Real streak days)
+                        AchievementsGrid(
+                          streakDays: stats.streakDays,
+                          isArabic: isArabic,
+                        ),
                         const SizedBox(height: 24),
 
                         // Current Courses Header

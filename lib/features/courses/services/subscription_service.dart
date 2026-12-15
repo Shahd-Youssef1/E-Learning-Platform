@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/app_notifier.dart';
 import '../../auth/services/auth_service.dart';
+import '../../notifications/models/notification_item.dart';
+import '../../notifications/services/notification_service.dart';
 import '../../progress/services/user_progress_service.dart';
 
 class SubscriptionService {
@@ -86,6 +88,19 @@ class SubscriptionService {
         debugPrint('Enroll in course note: $e');
       }
     }
+
+    final isArabic = AppNotifier.instance.isArabic;
+    NotificationService.instance.addNotification(
+      NotificationItem(
+        id: 'enroll_${courseId}_${DateTime.now().millisecondsSinceEpoch}',
+        title: isArabic ? 'تم الاشتراك في الكورس بنجاح' : 'Course Enrolled!',
+        subtitle: isArabic
+            ? 'يمكنك الآن البدء في مشاهدة الدروس ومتابعة تقدمك'
+            : 'You can now start watching lessons and tracking your progress',
+        time: isArabic ? 'الآن' : 'Just now',
+        type: NotificationType.course,
+      ),
+    );
 
     AppNotifier.instance.notifyProgressChanged();
     return true;

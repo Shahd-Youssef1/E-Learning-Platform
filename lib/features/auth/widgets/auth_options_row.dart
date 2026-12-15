@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
 
 class AuthOptionsRow extends StatelessWidget {
@@ -18,7 +19,7 @@ class AuthOptionsRow extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        // Start: "تذكرني"
+        // Start: Remember me / تذكرني
         GestureDetector(
           onTap: () => onRememberMeChanged(!rememberMe),
           child: Row(
@@ -40,9 +41,9 @@ class AuthOptionsRow extends StatelessWidget {
                     : null,
               ),
               const SizedBox(width: 8),
-              const Text(
-                'تذكرني',
-                style: TextStyle(
+              Text(
+                AppStrings.rememberMe,
+                style: const TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
@@ -52,12 +53,12 @@ class AuthOptionsRow extends StatelessWidget {
           ),
         ),
 
-        // End: "نسيت كلمة المرور؟"
+        // End: Forgot password? / نسيت كلمة المرور؟
         GestureDetector(
           onTap: onForgotPasswordTap,
-          child: const Text(
-            'نسيت كلمة المرور؟',
-            style: TextStyle(
+          child: Text(
+            AppStrings.forgotPassword,
+            style: const TextStyle(
               color: AppColors.textSecondary,
               fontSize: 13,
               fontWeight: FontWeight.w500,

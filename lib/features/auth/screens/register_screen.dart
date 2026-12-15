@@ -1,7 +1,10 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/app_notifier.dart';
 import '../../../core/app_routes.dart';
+import '../../../core/utils/app_snackbar.dart';
 import '../../../core/widgets/gradient_button.dart';
 import '../../navigation/screens/main_navigation.dart';
 import '../services/auth_service.dart';
@@ -23,9 +26,41 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
   bool _isLoading = false;
+  bool _isGoogleLoading = false;
+  bool _navigatedAfterAuth = false;
+  StreamSubscription<AuthState>? _authSub;
+
+  @override
+  void initState() {
+    super.initState();
+    _authSub = AuthService.onAuthStateChange?.listen((data) async {
+      if (data.event == AuthChangeEvent.signedIn &&
+          data.session?.user != null &&
+          !_navigatedAfterAuth &&
+          !_isLoading) {
+        _navigatedAfterAuth = true;
+        await AuthService.syncCurrentUserProfile();
+        AppNotifier.instance.notifyUserChanged();
+        if (!mounted) return;
+        final isArabic = AppNotifier.instance.isArabic;
+        _showSnackBar(
+          isArabic
+              ? 'تم تسجيل الدخول بحساب Google بنجاح!'
+              : 'Signed in with Google successfully!',
+          isError: false,
+        );
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (_) => const MainNavigation()),
+          (_) => false,
+        );
+      }
+    });
+  }
 
   @override
   void dispose() {
+    _authSub?.cancel();
     _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
@@ -35,23 +70,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   void _showSnackBar(String message, {bool isError = true}) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          message,
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        backgroundColor: isError ? AppColors.danger : AppColors.success,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        margin: const EdgeInsets.all(16),
-      ),
-    );
+    AppSnackBar.show(context, message, isError: isError);
   }
 
   Future<void> _handleRegister() async {
@@ -94,6 +113,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
       if (response.user != null) {
         if (response.session != null) {
+          _navigatedAfterAuth = true;
           _showSnackBar(
             isArabic ? 'تم إنشاء الحساب وتسجيل الدخول بنجاح!' : 'Account created successfully!',
             isError: false,
@@ -178,11 +198,23 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
   }
 
-  Future<void> _handleOAuth(Future<bool> Function() authMethod, String provider) async {
+  Future<void> _handleGoogleSignIn() async {
+    setState(() => _isGoogleLoading = true);
     try {
-      await authMethod();
+      final launched = await AuthService.signInWithGoogle();
+      if (!mounted) return;
+      if (!launched) {
+        final isArabic = AppNotifier.instance.isArabic;
+        _showSnackBar(
+          isArabic
+              ? 'تعذر فتح صفحة تسجيل الدخول بحساب Google'
+              : 'Could not launch Google Sign-In',
+        );
+      }
     } catch (e) {
-      _showSnackBar('تعذر الاتصال بـ $provider: $e');
+      _showSnackBar(AuthService.parseAuthError(e));
+    } finally {
+      if (mounted) setState(() => _isGoogleLoading = false);
     }
   }
 
@@ -271,10 +303,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                 const SizedBox(height: 20),
 
-                // Social Auth Buttons
+                // Google Auth Button
                 SocialAuthButtons(
-                  onGoogleTap: () => _handleOAuth(AuthService.signInWithGoogle, 'Google'),
-                  onAppleTap: () => _handleOAuth(AuthService.signInWithApple, 'Apple'),
+                  onGoogleTap: _handleGoogleSignIn,
+                  isLoading: _isGoogleLoading,
                 ),
 
                 const SizedBox(height: 24),

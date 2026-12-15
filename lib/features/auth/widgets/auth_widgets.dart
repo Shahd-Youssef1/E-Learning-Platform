@@ -1,4 +1,3 @@
-export 'auth_colors.dart';
 export 'auth_scaffold.dart';
 export 'auth_header.dart';
 export 'auth_text_field.dart';

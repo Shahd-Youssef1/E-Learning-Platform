@@ -11,18 +11,12 @@ class SettingsStrings {
   String get support => isArabic ? 'الدعم' : 'Support';
 
   // Preferences items & Feedback
-  String get darkMode => isArabic ? 'الوضع الداكن' : 'Dark Mode';
-  String get darkModeOn => isArabic ? 'تم تفعيل الوضع الداكن' : 'Dark Mode enabled';
-  String get darkModeOff => isArabic ? 'تم تفعيل الوضع النهاري (Light Mode)' : 'Light Mode enabled';
   String get notifications => isArabic ? 'إشعارات التطبيق' : 'App Notifications';
   String get notificationsOn => isArabic ? 'تم تفعيل الإشعارات' : 'Notifications enabled';
   String get notificationsOff => isArabic ? 'تم كتم الإشعارات' : 'Notifications muted';
   String get studyReminder => isArabic ? 'تذكير الدراسة اليومي' : 'Daily Study Reminder';
   String get reminderOn => isArabic ? 'تم ضبط تذكير الدراسة اليومي (08:00 م)' : 'Daily reminder set for 08:00 PM';
   String get reminderOff => isArabic ? 'تم إيقاف تذكير الدراسة' : 'Daily reminder turned off';
-  String get wifiOnly => isArabic ? 'التحميل عبر Wi-Fi فقط' : 'Download via Wi-Fi only';
-  String get wifiOnlyOn => isArabic ? 'سيتم التحميل عبر Wi-Fi فقط لتوفير البيانات' : 'Downloads will use Wi-Fi only';
-  String get wifiOnlyOff => isArabic ? 'تم السماح بالتحميل عبر بيانات الهاتف' : 'Cellular downloads enabled';
 
   // Account
   String get language => isArabic ? 'اللغة' : 'Language';
