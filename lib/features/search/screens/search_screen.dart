@@ -9,6 +9,8 @@ import '../../courses/widgets/course_card.dart';
 import '../../courses/widgets/search_field.dart';
 import '../widgets/skill_grid.dart';
 
+final List<String> _recentSearchesStore = [];
+
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
 
@@ -19,13 +21,6 @@ class SearchScreen extends StatefulWidget {
 class _SearchScreenState extends State<SearchScreen> {
   final TextEditingController _controller = TextEditingController();
   List<CourseModel> _popularCourses = [];
-  final List<String> _recent = [
-    'Flutter',
-    'Python',
-    'UI/UX',
-    'JavaScript',
-    'Marketing',
-  ];
 
   @override
   void initState() {
@@ -51,8 +46,8 @@ class _SearchScreenState extends State<SearchScreen> {
     final q = term.trim();
     if (q.isEmpty) return;
     setState(() {
-      _recent.remove(q);
-      _recent.insert(0, q);
+      _recentSearchesStore.remove(q);
+      _recentSearchesStore.insert(0, q);
     });
     Navigator.push(
       context,
@@ -90,48 +85,56 @@ class _SearchScreenState extends State<SearchScreen> {
               ),
               const SizedBox(height: 20),
 
-              // Recent searches
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'Recent searches',
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  GestureDetector(
-                    onTap: () => setState(_recent.clear),
-                    child: const Text(
-                      'Clear',
-                      style: TextStyle(color: AppColors.primaryLight, fontSize: 12),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final term in _recent)
-                    InputChip(
-                      label: Text(term),
-                      labelStyle: const TextStyle(
+              // Recent searches (only shown when the user has searched for something)
+              if (_recentSearchesStore.isNotEmpty) ...[
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'Recent searches',
+                      style: TextStyle(
                         color: AppColors.textPrimary,
-                        fontSize: 13,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
                       ),
-                      backgroundColor: AppColors.surface.withValues(alpha: 0.8),
-                      side: const BorderSide(color: AppColors.border),
-                      deleteIconColor: AppColors.textSecondary,
-                      onPressed: () => _search(term),
-                      onDeleted: () => setState(() => _recent.remove(term)),
                     ),
-                ],
-              ),
-              const SizedBox(height: 24),
+                    GestureDetector(
+                      onTap: () => setState(_recentSearchesStore.clear),
+                      child: const Text(
+                        'Clear',
+                        style: TextStyle(
+                          color: AppColors.primaryLight,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final term in _recentSearchesStore)
+                      InputChip(
+                        label: Text(term),
+                        labelStyle: const TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 13,
+                        ),
+                        backgroundColor: AppColors.surface.withValues(
+                          alpha: 0.8,
+                        ),
+                        side: const BorderSide(color: AppColors.border),
+                        deleteIconColor: AppColors.textSecondary,
+                        onPressed: () => _search(term),
+                        onDeleted: () =>
+                            setState(() => _recentSearchesStore.remove(term)),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 24),
+              ],
 
               // Most searched
               if (_popularCourses.isNotEmpty) ...[

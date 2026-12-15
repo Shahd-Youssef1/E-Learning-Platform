@@ -6,8 +6,6 @@ import '../../../core/widgets/animated_tap_icon.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../../core/widgets/gradient_button.dart';
 import '../../../models/course_model.dart';
-import '../../certificates/screens/certificates_screen.dart';
-import '../../certificates/services/certificate_service.dart';
 import '../../progress/services/user_progress_service.dart';
 import '../../quiz/screens/quiz_screen.dart';
 import '../services/course_service.dart';
@@ -157,9 +155,11 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
       courseTitle: course.title,
     );
 
-    _showSnackMessage(AppNotifier.instance.isArabic
-        ? 'تم حفظ إكمال الدرس في حسابك بنجاح'
-        : 'Lesson completion saved to your account');
+    _showSnackMessage(
+      AppNotifier.instance.isArabic
+          ? 'تم حفظ إكمال الدرس في حسابك بنجاح'
+          : 'Lesson completion saved to your account',
+    );
   }
 
   @override
@@ -339,16 +339,19 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (_) => QuizScreen(
-                              courseName: course.title,
-                            ),
+                            builder: (_) =>
+                                QuizScreen(courseName: course.title),
                           ),
                         );
                       },
                       child: const Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.assignment_turned_in_rounded, color: Colors.white, size: 18),
+                          Icon(
+                            Icons.assignment_turned_in_rounded,
+                            color: Colors.white,
+                            size: 18,
+                          ),
                           SizedBox(width: 6),
                           Text(
                             'بدء الاختبار النهائي 📝',
@@ -432,8 +435,11 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
                   children: [
                     // Real Video Player
                     CourseVideoPlayer(
-                      key: ValueKey(currentLesson['video_url'] ?? currentLessonIndex),
-                      videoUrl: currentLesson['video_url'] ?? sampleLessonVideos[0],
+                      key: ValueKey(
+                        currentLesson['video_url'] ?? currentLessonIndex,
+                      ),
+                      videoUrl:
+                          currentLesson['video_url'] ?? sampleLessonVideos[0],
                       title: currentLesson['title'],
                       onVideoFinished: () {
                         _goToNextLesson();
@@ -549,7 +555,8 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
                                 }
                               }
                               currentLessonIndex = index;
-                              if (sectionLessons[index]['status'] != 'completed') {
+                              if (sectionLessons[index]['status'] !=
+                                  'completed') {
                                 sectionLessons[index]['status'] = 'current';
                               }
                             });
@@ -601,7 +608,9 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
                               Text(
                                 lesson['duration'] ?? '',
                                 style: TextStyle(
-                                  color: isCurrent ? AppColors.primaryLight : AppColors.textSecondary,
+                                  color: isCurrent
+                                      ? AppColors.primaryLight
+                                      : AppColors.textSecondary,
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -631,10 +640,17 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
                           TextField(
                             controller: _notesController,
                             maxLines: 3,
-                            style: const TextStyle(color: AppColors.textPrimary, fontSize: 13.5),
+                            style: const TextStyle(
+                              color: AppColors.textPrimary,
+                              fontSize: 13.5,
+                            ),
                             decoration: const InputDecoration(
-                              hintText: 'اكتب ملاحظاتك المهمة حول هذا الدرس هنا...',
-                              hintStyle: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                              hintText:
+                                  'اكتب ملاحظاتك المهمة حول هذا الدرس هنا...',
+                              hintStyle: TextStyle(
+                                color: AppColors.textSecondary,
+                                fontSize: 13,
+                              ),
                               border: InputBorder.none,
                             ),
                           ),
@@ -684,8 +700,12 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
                       const SizedBox(width: 8),
                       Text(
                         (currentLessonIndex >= sectionLessons.length - 1)
-                            ? (isArabic ? 'إنهاء الكورس والحصول على الشهادة' : 'Finish Course & Get Certificate')
-                            : (isArabic ? 'إكمال الدرس والانتقال للتالي' : 'Complete & Next Lesson'),
+                            ? (isArabic
+                                  ? 'إنهاء الكورس والحصول على الشهادة'
+                                  : 'Finish Course & Get Certificate')
+                            : (isArabic
+                                  ? 'إكمال الدرس والانتقال للتالي'
+                                  : 'Complete & Next Lesson'),
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 15,
@@ -729,7 +749,9 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: isActive ? AppColors.primaryLight : AppColors.textSecondary,
+                color: isActive
+                    ? AppColors.primaryLight
+                    : AppColors.textSecondary,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
               ),

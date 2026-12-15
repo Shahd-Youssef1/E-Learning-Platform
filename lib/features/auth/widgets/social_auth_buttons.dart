@@ -1,93 +1,78 @@
 import 'package:flutter/material.dart';
+import '../../../core/app_notifier.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/glass_card.dart';
 
 class SocialAuthButtons extends StatelessWidget {
   final VoidCallback onGoogleTap;
-  final VoidCallback onAppleTap;
+  final bool isLoading;
 
   const SocialAuthButtons({
     super.key,
     required this.onGoogleTap,
-    required this.onAppleTap,
+    this.isLoading = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        // Google Button
-        Expanded(
-          child: _buildSocialCard(
-            onTap: onGoogleTap,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _buildGoogleIcon(),
-                const SizedBox(width: 8),
-                const Text(
-                  'Google',
-                  style: TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+    final isArabic = AppNotifier.instance.isArabic;
 
-        const SizedBox(width: 14),
-
-        // Apple Button with Real Apple Logo
-        Expanded(
-          child: _buildSocialCard(
-            onTap: onAppleTap,
-            child: const Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  'Apple',
-                  style: TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                SizedBox(width: 8),
-                Icon(Icons.apple, color: AppColors.textPrimary, size: 24),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildSocialCard({
-    required VoidCallback onTap,
-    required Widget child,
-  }) {
     return GlassCard(
       padding: EdgeInsets.zero,
       borderRadius: 16,
-      onTap: onTap,
+      onTap: isLoading ? null : onGoogleTap,
       child: SizedBox(
+        width: double.infinity,
         height: 52,
-        child: Center(child: child),
+        child: Center(
+          child: isLoading
+              ? const SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.2,
+                    color: AppColors.primaryLight,
+                  ),
+                )
+              : Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    _buildGoogleIcon(),
+                    const SizedBox(width: 10),
+                    Text(
+                      isArabic
+                          ? 'المتابعة بحساب Google'
+                          : 'Continue with Google',
+                      style: const TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+        ),
       ),
     );
   }
 
   Widget _buildGoogleIcon() {
-    return const Text(
-      'G',
-      style: TextStyle(
-        color: AppColors.textPrimary,
-        fontSize: 17,
-        fontWeight: FontWeight.w800,
-        fontFamily: 'Roboto',
+    return Container(
+      width: 24,
+      height: 24,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      alignment: Alignment.center,
+      child: const Text(
+        'G',
+        style: TextStyle(
+          color: Color(0xFF4285F4),
+          fontSize: 15,
+          fontWeight: FontWeight.w900,
+          fontFamily: 'Roboto',
+        ),
       ),
     );
   }

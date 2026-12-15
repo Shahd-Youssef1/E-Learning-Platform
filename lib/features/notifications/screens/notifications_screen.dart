@@ -9,8 +9,19 @@ import '../../navigation/widgets/bottom_nav_bar.dart';
 import '../models/notification_item.dart';
 import '../services/notification_service.dart';
 
-class NotificationsScreen extends StatelessWidget {
+class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
+
+  @override
+  State<NotificationsScreen> createState() => _NotificationsScreenState();
+}
+
+class _NotificationsScreenState extends State<NotificationsScreen> {
+  @override
+  void initState() {
+    super.initState();
+    NotificationService.instance.loadNotifications(forceRefresh: true);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -143,38 +154,78 @@ class NotificationsScreen extends StatelessWidget {
 
                   // Notifications List
                   Expanded(
-                    child: items.isEmpty
-                        ? Center(
-                            child: Text(
-                              isArabic
-                                  ? 'لا توجد إشعارات حالياً'
-                                  : 'No notifications',
-                              style: const TextStyle(
-                                color: AppColors.textSecondary,
-                                fontSize: 16,
+                    child: RefreshIndicator(
+                      color: AppColors.primaryLight,
+                      backgroundColor: AppColors.surface,
+                      onRefresh: () =>
+                          service.loadNotifications(forceRefresh: true),
+                      child: items.isEmpty
+                          ? ListView(
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              children: [
+                                SizedBox(
+                                  height:
+                                      MediaQuery.of(context).size.height * 0.55,
+                                  child: Center(
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          Icons.notifications_none_rounded,
+                                          size: 56,
+                                          color: AppColors.textSecondary
+                                              .withValues(alpha: 0.6),
+                                        ),
+                                        const SizedBox(height: 12),
+                                        Text(
+                                          isArabic
+                                              ? 'لا توجد إشعارات جديدة حالياً'
+                                              : 'No new notifications yet',
+                                          style: const TextStyle(
+                                            color: AppColors.textPrimary,
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          isArabic
+                                              ? 'ستظهر هنا أي تحديثات أو كورسات أو شهادات جديدة'
+                                              : 'New courses, certificates, and updates will appear here',
+                                          textAlign: TextAlign.center,
+                                          style: const TextStyle(
+                                            color: AppColors.textSecondary,
+                                            fontSize: 13,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            )
+                          : ListView.separated(
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              padding: EdgeInsetsDirectional.fromSTEB(
+                                20,
+                                8,
+                                20,
+                                BottomNavBar.scrollBottomPadding(context),
                               ),
+                              itemCount: items.length,
+                              separatorBuilder: (context, index) =>
+                                  const SizedBox(height: 14),
+                              itemBuilder: (context, index) {
+                                final item = items[index];
+                                return _buildNotificationCard(
+                                  context,
+                                  item: item,
+                                  isArabic: isArabic,
+                                  onTap: () => _handleItemTap(context, item),
+                                );
+                              },
                             ),
-                          )
-                        : ListView.separated(
-                            padding: EdgeInsetsDirectional.fromSTEB(
-                              20,
-                              8,
-                              20,
-                              BottomNavBar.scrollBottomPadding(context),
-                            ),
-                            itemCount: items.length,
-                            separatorBuilder: (context, index) =>
-                                const SizedBox(height: 14),
-                            itemBuilder: (context, index) {
-                              final item = items[index];
-                              return _buildNotificationCard(
-                                context,
-                                item: item,
-                                isArabic: isArabic,
-                                onTap: () => _handleItemTap(context, item),
-                              );
-                            },
-                          ),
+                    ),
                   ),
                 ],
               ),

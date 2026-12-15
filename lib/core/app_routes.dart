@@ -12,9 +12,9 @@ class AppRoutes {
   static const String notifications = '/notifications';
   static const String certificates = '/certificates';
   static const String myCourses = '/my-courses';
+  static const String favorites = '/favorites';
   static const String myQuizzes = '/my-quizzes';
   static const String profile = '/profile';
   static const String settings = '/settings';
-  static const String pro = '/pro';
   static const String liveSession = '/live-session';
 }

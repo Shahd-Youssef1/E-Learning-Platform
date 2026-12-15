@@ -23,6 +23,7 @@ class Accents {
 
   // Profile menu
   static const Color myCourses = Color(0xFFFBBF24);
+  static const Color favorites = Color(0xFFFB7185);
   static const Color certs = Color(0xFFC084FC);
   static const Color myQuizzes = Color(0xFF34D399);
   static const Color settings = Color(0xFF94A3B8);

@@ -1,5 +1,8 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../core/app_notifier.dart';
 import '../../auth/services/auth_service.dart';
+import '../../notifications/models/notification_item.dart';
+import '../../notifications/services/notification_service.dart';
 
 class CertificateService {
   static final SupabaseClient _client = Supabase.instance.client;
@@ -82,6 +85,19 @@ class CertificateService {
         // Handled gracefully via local cache
       }
     }
+
+    final isArabic = AppNotifier.instance.isArabic;
+    NotificationService.instance.addNotification(
+      NotificationItem(
+        id: 'cert_$certId',
+        title: isArabic ? 'شهادتك جاهزة!' : 'Your Certificate is Ready!',
+        subtitle: isArabic
+            ? 'تهانينا! تم إصدار شهادتك المعتمدة لكورس $courseTitle'
+            : 'Congrats! Your verified certificate for $courseTitle is ready',
+        time: isArabic ? 'الآن' : 'Just now',
+        type: NotificationType.certificate,
+      ),
+    );
 
     return certData;
   }

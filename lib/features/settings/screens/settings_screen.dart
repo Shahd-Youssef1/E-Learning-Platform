@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/app_notifier.dart';
+import '../../../core/utils/app_snackbar.dart';
 import '../../../core/widgets/animated_tap_icon.dart';
+import '../../../core/widgets/gradient_button.dart';
+import '../../auth/services/auth_service.dart';
+import '../../auth/services/biometric_auth_service.dart';
 import '../../navigation/widgets/bottom_nav_bar.dart';
 import '../widgets/settings_widgets.dart';
 
@@ -25,7 +29,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool get _darkMode => AppNotifier.instance.isDark;
   bool _appNotifications = true;
   bool _dailyStudyReminder = true;
-  bool _wifiOnlyDownload = false;
+  bool _biometricEnabled = false;
+  bool _biometricSupported = false;
 
   String get _selectedLanguage => AppNotifier.instance.language;
   bool get _isArabic => AppNotifier.instance.isArabic;
@@ -35,6 +40,84 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   void initState() {
     super.initState();
+    _loadBiometricState();
+  }
+
+  Future<void> _loadBiometricState() async {
+    final supported = await BiometricAuthService.isDeviceSupported();
+    final enabled = supported ? await BiometricAuthService.isEnabled() : false;
+    if (!mounted) return;
+    setState(() {
+      _biometricSupported = supported;
+      _biometricEnabled = enabled;
+    });
+  }
+
+  Future<void> _toggleBiometric(bool val) async {
+    if (!val) {
+      await BiometricAuthService.disableBiometric();
+      if (!mounted) return;
+      setState(() => _biometricEnabled = false);
+      _showFeedback(
+        _isArabic
+            ? 'تم إيقاف الدخول بالبصمة / Face ID'
+            : 'Biometric login disabled',
+      );
+      return;
+    }
+
+    if (!_biometricSupported) {
+      _showFeedback(
+        _isArabic
+            ? 'جهازك لا يدعم البصمة أو Face ID'
+            : 'Biometrics are not supported on this device',
+      );
+      return;
+    }
+
+    final email = AuthService.currentUser?.email;
+    if (email == null || email.isEmpty) {
+      _showFeedback(
+        _isArabic
+            ? 'يرجى تسجيل الدخول بالبريد الإلكتروني أولاً'
+            : 'Please sign in with email first',
+      );
+      return;
+    }
+
+    final enteredPassword = await showDialog<String>(
+      context: context,
+      builder: (_) => _BiometricPasswordDialog(isArabic: _isArabic),
+    );
+
+    if (enteredPassword == null || enteredPassword.isEmpty) return;
+
+    try {
+      // Verify password against Supabase before saving
+      await AuthService.signInWithEmail(
+        email: email,
+        password: enteredPassword,
+      );
+      final ok = await BiometricAuthService.enableBiometric(
+        email: email,
+        password: enteredPassword,
+        isArabic: _isArabic,
+      );
+      if (!mounted) return;
+      setState(() => _biometricEnabled = ok);
+      _showFeedback(
+        ok
+            ? (_isArabic
+                ? 'تم تفعيل الدخول بالبصمة / Face ID بنجاح!'
+                : 'Biometric login enabled!')
+            : (_isArabic
+                ? 'تم إلغاء التحقق بالبصمة'
+                : 'Biometric verification cancelled'),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      _showFeedback(AuthService.parseAuthError(e));
+    }
   }
 
   @override
@@ -46,27 +129,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   void _showFeedback(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            message,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          backgroundColor: AppColors.surface,
-          behavior: SnackBarBehavior.floating,
-          duration: const Duration(seconds: 2),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-        ),
-      );
+    if (!mounted) return;
+    AppSnackBar.show(context, message, backgroundColor: AppColors.surface);
   }
 
   @override
@@ -126,21 +190,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         isDark: _darkMode,
                         children: [
                           SettingsSwitchTile(
-                            icon: Icons.nightlight_round,
-                            iconColor: AppColors.warning,
-                            title: _s.darkMode,
-                            value: _darkMode,
-                            isDark: _darkMode,
-                            onChanged: (val) {
-                              AppNotifier.instance.setDarkMode(val);
-                              setState(() {});
-                              widget.onThemeChanged?.call(val);
-                              _showFeedback(
-                                val ? _s.darkModeOn : _s.darkModeOff,
-                              );
-                            },
-                          ),
-                          SettingsSwitchTile(
                             icon: Icons.notifications_rounded,
                             iconColor: AppColors.warning,
                             title: _s.notifications,
@@ -167,17 +216,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             },
                           ),
                           SettingsSwitchTile(
-                            icon: Icons.signal_cellular_alt_rounded,
-                            iconColor: AppColors.warning,
-                            title: _s.wifiOnly,
-                            value: _wifiOnlyDownload,
+                            icon: Icons.fingerprint_rounded,
+                            iconColor: AppColors.primaryLight,
+                            title: _isArabic
+                                ? 'الدخول بالبصمة / Face ID'
+                                : 'Fingerprint / Face ID Login',
+                            value: _biometricEnabled,
                             isDark: _darkMode,
-                            onChanged: (val) {
-                              setState(() => _wifiOnlyDownload = val);
-                              _showFeedback(
-                                val ? _s.wifiOnlyOn : _s.wifiOnlyOff,
-                              );
-                            },
+                            onChanged: _toggleBiometric,
                           ),
                         ],
                       ),
@@ -337,6 +383,115 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
           const SizedBox(width: 42, height: 42),
+        ],
+      ),
+    );
+  }
+}
+
+class _BiometricPasswordDialog extends StatefulWidget {
+  final bool isArabic;
+
+  const _BiometricPasswordDialog({required this.isArabic});
+
+  @override
+  State<_BiometricPasswordDialog> createState() =>
+      _BiometricPasswordDialogState();
+}
+
+class _BiometricPasswordDialogState extends State<_BiometricPasswordDialog> {
+  final TextEditingController _passwordController = TextEditingController();
+  bool _obscure = true;
+
+  @override
+  void dispose() {
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isArabic = widget.isArabic;
+
+    return Directionality(
+      textDirection: AppNotifier.instance.textDirection,
+      child: AlertDialog(
+        backgroundColor: AppColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: const BorderSide(color: AppColors.border),
+        ),
+        title: Text(
+          isArabic
+              ? 'تفعيل الدخول بالبصمة / Face ID'
+              : 'Enable Fingerprint / Face ID',
+          style: const TextStyle(
+            color: AppColors.textPrimary,
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              isArabic
+                  ? 'أدخل كلمة المرور لتأكيد هويتك وحفظها مشفّرة للدخول بالبصمة:'
+                  : 'Enter your password once to securely save it for biometric login:',
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 13,
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _passwordController,
+              obscureText: _obscure,
+              style: const TextStyle(color: AppColors.textPrimary),
+              decoration: InputDecoration(
+                hintText: isArabic ? 'كلمة المرور' : 'Password',
+                hintStyle: const TextStyle(color: AppColors.textSecondary),
+                filled: true,
+                fillColor: AppColors.background,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: AppColors.border),
+                ),
+                suffixIcon: IconButton(
+                  icon: Icon(
+                    _obscure
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined,
+                    color: AppColors.textSecondary,
+                    size: 18,
+                  ),
+                  onPressed: () => setState(() => _obscure = !_obscure),
+                ),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(
+              isArabic ? 'إلغاء' : 'Cancel',
+              style: const TextStyle(color: AppColors.textSecondary),
+            ),
+          ),
+          GradientButton(
+            borderRadius: 10,
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+            onPressed: () =>
+                Navigator.pop(context, _passwordController.text.trim()),
+            child: Text(
+              isArabic ? 'تأكيد' : 'Confirm',
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
         ],
       ),
     );

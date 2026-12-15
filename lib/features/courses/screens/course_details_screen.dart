@@ -8,6 +8,7 @@ import '../../../core/widgets/glass_card.dart';
 import '../../../core/widgets/gradient_button.dart';
 import '../../../models/course_model.dart';
 import '../services/course_service.dart';
+import '../services/favorites_service.dart';
 import 'lesson_player_screen.dart';
 
 class CourseDetailsScreen extends StatefulWidget {
@@ -21,6 +22,7 @@ class CourseDetailsScreen extends StatefulWidget {
 
 class _CourseDetailsScreenState extends State<CourseDetailsScreen> {
   bool isFavorite = false;
+  bool _didInitFavorite = false;
   int selectedTab = 0; // 0: الوصف, 1: المحتوى, 2: التعليقات
   List<Map<String, dynamic>> _lessons = [];
   bool _loadingLessons = true;
@@ -29,6 +31,25 @@ class _CourseDetailsScreenState extends State<CourseDetailsScreen> {
   void initState() {
     super.initState();
     _fetchRealLessons();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_didInitFavorite) {
+      _didInitFavorite = true;
+      final course = _resolveCourse(context);
+      isFavorite = FavoritesService.isFavoriteSync(course.id);
+      _loadFavoriteState(course.id);
+    }
+  }
+
+  Future<void> _loadFavoriteState(int courseId) async {
+    final fav = await FavoritesService.isFavorite(courseId);
+    if (!mounted) return;
+    if (fav != isFavorite) {
+      setState(() => isFavorite = fav);
+    }
   }
 
   Future<void> _fetchRealLessons() async {
@@ -180,25 +201,31 @@ class _CourseDetailsScreenState extends State<CourseDetailsScreen> {
                       useSurface: true,
                       borderRadius: 14,
                       tooltip: isArabic ? 'المفضلة' : 'Favorite',
-                      onTap: () {
+                      onTap: () async {
+                        final messenger = ScaffoldMessenger.of(context);
+                        final newState =
+                            await FavoritesService.toggleFavorite(course.id);
+                        if (!mounted) return;
                         setState(() {
-                          isFavorite = !isFavorite;
+                          isFavorite = newState;
                         });
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              isFavorite
-                                  ? (isArabic
-                                      ? 'تمت إضافة الكورس إلى المفضلة'
-                                      : 'Course added to favorites')
-                                  : (isArabic
-                                      ? 'تمت إزالة الكورس من المفضلة'
-                                      : 'Course removed from favorites'),
+                        messenger
+                          ..hideCurrentSnackBar()
+                          ..showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                isFavorite
+                                    ? (isArabic
+                                        ? 'تمت إضافة الكورس إلى المفضلة'
+                                        : 'Course added to favorites')
+                                    : (isArabic
+                                        ? 'تمت إزالة الكورس من المفضلة'
+                                        : 'Course removed from favorites'),
+                              ),
+                              backgroundColor: AppColors.primary,
+                              behavior: SnackBarBehavior.floating,
                             ),
-                            backgroundColor: AppColors.primary,
-                            behavior: SnackBarBehavior.floating,
-                          ),
-                        );
+                          );
                       },
                     ),
                   ),

@@ -11,6 +11,7 @@ import '../features/progress/screens/progress_screen.dart';
 import '../features/quiz/screens/quizzes_list_screen.dart';
 import '../features/quiz/screens/result_screen.dart';
 import '../features/search/screens/search_screen.dart';
+import '../features/profile/screens/favorites_screen.dart';
 import '../features/profile/screens/my_courses_screen.dart';
 import '../features/profile/screens/my_quizzes_screen.dart';
 import '../features/profile/screens/profile_screen.dart';
@@ -33,10 +34,10 @@ class AppPages {
     AppRoutes.notifications: (context) => const NotificationsScreen(),
     AppRoutes.certificates: (context) => const CertificatesScreen(),
     AppRoutes.myCourses: (context) => const MyCoursesScreen(),
+    AppRoutes.favorites: (context) => const FavoritesScreen(),
     AppRoutes.myQuizzes: (context) => const MyQuizzesScreen(),
     AppRoutes.profile: (context) => const ProfileScreen(),
     AppRoutes.settings: (context) => const SettingsScreen(),
-    AppRoutes.pro: (context) => const Placeholder(),
     AppRoutes.liveSession: (context) => const LiveSessionScreen(),
   };
 }
