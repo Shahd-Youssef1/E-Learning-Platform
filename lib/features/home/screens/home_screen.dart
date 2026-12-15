@@ -41,6 +41,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void _loadData() {
     _coursesFuture = CourseService.fetchCourses();
     _statsFuture = UserProgressService.getUserStats();
+    NotificationService.instance.loadNotifications();
   }
 
   String _getUserGreeting() {

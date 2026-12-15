@@ -122,6 +122,7 @@ class AppStrings {
   // --- Profile Screen ---
   static String get profileTitle => isArabic ? 'حسابي' : 'My Profile';
   static String get myCoursesBtn => isArabic ? 'كورساتي' : 'My Courses';
+  static String get favoritesBtn => isArabic ? 'المفضلة' : 'Favorites';
   static String get myCertificatesBtn => isArabic ? 'شهاداتي' : 'My Certificates';
   static String get myQuizzesBtn => isArabic ? 'الاختبارات' : 'My Quizzes';
   static String get settingsBtn => isArabic ? 'الإعدادات' : 'Settings';
@@ -133,6 +134,8 @@ class AppStrings {
   // --- Sub-screens from Profile ---
   static String get enrolledCoursesTitle => isArabic ? 'كورساتي المشترك بها' : 'My Enrolled Courses';
   static String get noEnrolledCourses => isArabic ? 'لم تشترك في أي كورس بعد' : 'No enrolled courses yet';
+  static String get favoritesTitle => isArabic ? 'المفضلة' : 'Favorites';
+  static String get noFavoritesYet => isArabic ? 'لا توجد كورسات في المفضلة بعد' : 'No favorite courses yet';
   static String get browseCoursesBtn => isArabic ? 'تصفح الكورسات' : 'Browse Courses';
   static String get quizzesHistoryTitle => isArabic ? 'سجل الاختبارات' : 'My Quiz Attempts';
   static String get noQuizzesHistory => isArabic ? 'لم تخض أي اختبار بعد' : 'No quiz attempts yet';

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/app_notifier.dart';
 import '../../../core/theme/app_colors.dart';
 
 class OrDivider extends StatelessWidget {
@@ -6,26 +7,28 @@ class OrDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Row(
+    final isArabic = AppNotifier.instance.isArabic;
+
+    return Row(
       children: [
-        Expanded(
+        const Expanded(
           child: Divider(
             color: AppColors.border,
             thickness: 1,
           ),
         ),
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Text(
-            'أو',
-            style: TextStyle(
+            isArabic ? 'أو' : 'or',
+            style: const TextStyle(
               color: AppColors.textSecondary,
               fontSize: 13,
               fontWeight: FontWeight.w500,
             ),
           ),
         ),
-        Expanded(
+        const Expanded(
           child: Divider(
             color: AppColors.border,
             thickness: 1,

@@ -2,8 +2,11 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/app_notifier.dart';
 import '../../certificates/services/certificate_service.dart';
+import '../../courses/services/favorites_service.dart';
 import '../../courses/services/subscription_service.dart';
+import '../../notifications/services/notification_service.dart';
 import '../../progress/services/user_progress_service.dart';
+import 'biometric_auth_service.dart';
 
 class AuthService {
   static Future<void>? _initFuture;
@@ -35,6 +38,23 @@ class AuthService {
 
   /// Current signed in user
   static User? get currentUser => _safeClient?.auth.currentUser;
+
+  /// Stream of Supabase auth state changes (used to complete OAuth redirects)
+  static Stream<AuthState>? get onAuthStateChange =>
+      _safeClient?.auth.onAuthStateChange;
+
+  /// Sync currently authenticated user's profile to Supabase `profiles` table
+  static Future<void> syncCurrentUserProfile() async {
+    final user = currentUser;
+    if (user == null) return;
+    final meta = user.userMetadata;
+    final name = meta?['full_name']?.toString() ?? meta?['name']?.toString();
+    await syncUserProfile(
+      userId: user.id,
+      email: user.email ?? '',
+      fullName: name,
+    );
+  }
 
   /// Sign in with email and password, and ensure profile is synced to database
   static Future<AuthResponse> signInWithEmail({
@@ -142,14 +162,7 @@ class AuthService {
     return await _client.auth.signInWithOAuth(
       OAuthProvider.google,
       redirectTo: kIsWeb ? null : 'io.supabase.eduflow://login-callback/',
-    );
-  }
-
-  /// Sign in via Apple OAuth
-  static Future<bool> signInWithApple() async {
-    return await _client.auth.signInWithOAuth(
-      OAuthProvider.apple,
-      redirectTo: kIsWeb ? null : 'io.supabase.eduflow://login-callback/',
+      authScreenLaunchMode: LaunchMode.externalApplication,
     );
   }
 
@@ -300,6 +313,7 @@ class AuthService {
       debugPrint('RPC delete_user note: $e');
     }
 
+    await BiometricAuthService.disableBiometric();
     await signOut();
   }
 
@@ -308,6 +322,8 @@ class AuthService {
     UserProgressService.clearCache();
     CertificateService.clearCache();
     SubscriptionService.clearCache();
+    FavoritesService.clearCache();
+    NotificationService.instance.clearCache();
     await _safeClient?.auth.signOut();
     AppNotifier.instance.notifyUserChanged();
   }

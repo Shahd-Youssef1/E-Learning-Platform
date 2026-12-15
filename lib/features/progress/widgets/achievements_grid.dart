@@ -3,39 +3,56 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/interactive_tile.dart';
 
 class AchievementsGrid extends StatelessWidget {
-  const AchievementsGrid({super.key});
+  final int streakDays;
+  final bool isArabic;
 
-  static const List<Map<String, dynamic>> _achievements = [
-    {
-      'label': '0 أيام',
-      'icon': Icons.local_fire_department_rounded,
-      'color': AppColors.fire,
-    },
-    {
-      'label': 'أول كورس',
-      'icon': Icons.military_tech_rounded,
-      'color': AppColors.warning,
-    },
-    {
-      'label': 'سريع التعلم',
-      'icon': Icons.bolt_rounded,
-      'color': AppColors.primaryLight,
-    },
-    {
-      'label': 'قريباً',
-      'icon': Icons.lock_rounded,
-      'color': AppColors.textSecondary,
-    },
-  ];
+  const AchievementsGrid({
+    super.key,
+    this.streakDays = 0,
+    this.isArabic = true,
+  });
+
+  String get _streakLabel {
+    if (isArabic) {
+      if (streakDays == 1) return 'يوم واحد';
+      if (streakDays == 2) return 'يومان';
+      return '$streakDays أيام';
+    }
+    return streakDays == 1 ? '1 day' : '$streakDays days';
+  }
+
+  List<Map<String, dynamic>> get _achievements => [
+        {
+          'label': _streakLabel,
+          'icon': Icons.local_fire_department_rounded,
+          'color': AppColors.fire,
+        },
+        {
+          'label': isArabic ? 'أول كورس' : 'First Course',
+          'icon': Icons.military_tech_rounded,
+          'color': AppColors.warning,
+        },
+        {
+          'label': isArabic ? 'سريع التعلم' : 'Fast Learner',
+          'icon': Icons.bolt_rounded,
+          'color': AppColors.primaryLight,
+        },
+        {
+          'label': isArabic ? 'قريباً' : 'Coming Soon',
+          'icon': Icons.lock_rounded,
+          'color': AppColors.textSecondary,
+        },
+      ];
 
   @override
   Widget build(BuildContext context) {
+    final items = _achievements;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text(
-          'الإنجازات',
-          style: TextStyle(
+        Text(
+          isArabic ? 'الإنجازات' : 'Achievements',
+          style: const TextStyle(
             color: AppColors.textPrimary,
             fontSize: 15,
             fontWeight: FontWeight.w800,
@@ -44,31 +61,31 @@ class AchievementsGrid extends StatelessWidget {
         const SizedBox(height: 12),
         Row(
           children: [
-            for (int i = 0; i < _achievements.length; i++) ...[
+            for (int i = 0; i < items.length; i++) ...[
               if (i != 0) const SizedBox(width: 10),
               Expanded(
                 child: InteractiveTile(
-                  accent: _achievements[i]['color'] as Color,
+                  accent: items[i]['color'] as Color,
                   style: TileStyle.bounce,
                   radius: 16,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   child: Builder(
                     builder: (context) {
-                      final color = _achievements[i]['color'] as Color;
+                      final color = items[i]['color'] as Color;
                       final active = InteractiveTileScope.isActive(context);
 
                       return Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           AccentIcon(
-                            icon: _achievements[i]['icon'] as IconData,
+                            icon: items[i]['icon'] as IconData,
                             accent: color,
                             baseColor: color,
                             size: 26,
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            _achievements[i]['label'] as String,
+                            items[i]['label'] as String,
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               color: active ? color : AppColors.textSecondary,

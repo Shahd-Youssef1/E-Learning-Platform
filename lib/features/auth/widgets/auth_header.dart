@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme/app_colors.dart';
-import 'auth_colors.dart';
 
 class AuthHeader extends StatelessWidget {
   final String subtitle;
@@ -29,14 +28,14 @@ class AuthHeader extends StatelessWidget {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                AuthColors.pinkAccent,
-                AuthColors.purpleGlow,
+                AppColors.accent,
+                AppColors.primaryLight,
                 AppColors.primary,
               ],
             ),
             boxShadow: [
               BoxShadow(
-                color: AuthColors.purpleGlow.withValues(alpha: 0.35),
+                color: AppColors.primaryLight.withValues(alpha: 0.35),
                 blurRadius: 28,
                 spreadRadius: 2,
                 offset: const Offset(0, 8),
